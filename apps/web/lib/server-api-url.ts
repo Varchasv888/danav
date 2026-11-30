@@ -4,7 +4,7 @@ import "server-only";
  * The API base URL for server-side fetches.
  *
  * In production this MUST be set via the API_URL environment variable
- * in your Vercel project (e.g. https://danav-api-gules.vercel.app).
+ * in your deployment configuration.
  * In local dev it falls back to http://localhost:4100.
  *
  * Import this instead of reading process.env.API_URL directly, so the
@@ -13,7 +13,7 @@ import "server-only";
 if (!process.env.API_URL && process.env.NODE_ENV === "production") {
   throw new Error(
     "API_URL env var is not set. " +
-    "Add it to your Vercel project: Settings > Environment Variables > API_URL = https://danav-api-gules.vercel.app"
+    "Set API_URL to the Manav API origin in your deployment configuration."
   );
 }
 

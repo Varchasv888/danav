@@ -30,6 +30,7 @@ const pathOf = (href: string) => href.split("?")[0]!;
 export function TabStrip({ scope = "default" }: { scope?: string }) {
   const t = useTranslations();
   const pathname = usePathname();
+  const brandSuffix = ` · ${t("brand.name")}`;
   const search = useSearchParams();
   const router = useRouter();
   const KEY = `varchasv.tabs.${scope}`;
@@ -64,7 +65,8 @@ export function TabStrip({ scope = "default" }: { scope?: string }) {
   useEffect(() => {
     if (pathname === HOME) return;
     const id = setTimeout(() => {
-      const title = document.title.replace(/ · Varchasv.*$/, "").trim() || pathname;
+      const currentTitle = document.title;
+      const title = (currentTitle.endsWith(brandSuffix) ? currentTitle.slice(0, -brandSuffix.length) : currentTitle).trim() || pathname;
       setTabs((prev) => {
         const i = prev.findIndex((x) => pathOf(x.href) === pathname);
         const next = i >= 0 ? prev.map((x, j) => (j === i ? { ...x, href: here, title } : x)) : [...prev, { href: here, title }];
@@ -76,7 +78,7 @@ export function TabStrip({ scope = "default" }: { scope?: string }) {
       });
     }, 500);
     return () => clearTimeout(id);
-  }, [pathname, here, KEY]);
+  }, [pathname, here, KEY, brandSuffix]);
 
   useEffect(() => {
     const on = (e: Event) => {

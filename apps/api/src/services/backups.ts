@@ -100,7 +100,7 @@ export async function runBackup(db: Db, tenantId: string, trigger: "schedule" | 
     if (error) {
       for (const to of s.recipients) {
         try {
-          await mailer.send({ to, subject: `${business}: backup failed`, text: `The ${trigger === "schedule" ? "scheduled " : ""}backup of ${business} did not complete (${error}).\n\nOpen Settings, Backup in Manav to see the details and download a copy by hand.\n\nVarchasv ERP Systems` });
+          await mailer.send({ to, subject: `${business}: backup failed`, text: `The ${trigger === "schedule" ? "scheduled " : ""}backup of ${business} did not complete (${error}).\n\nOpen Settings, Backup in Manav to see the details and download a copy by hand.\n\nManav` });
         } catch { /* the failure is already on record; a second failure to send changes nothing */ }
       }
     }

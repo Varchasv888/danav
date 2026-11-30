@@ -191,7 +191,7 @@ export function Shell({ userName, tenantId, tenants, permissions, children }: Sh
           <Menu className="size-5" />
         </button>
         <Link href="/dashboard" className="flex shrink-0 items-center gap-2.5 pr-1">
-          <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-primary text-[1rem] font-bold text-on-primary shadow-raised">V</span>
+          <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-primary text-[1rem] font-bold text-on-primary shadow-raised">M</span>
           <span className="hidden leading-tight xl:block">
             <span className="block text-[0.9286rem] font-bold text-text">{t("brand.full")}</span>
           </span>
@@ -236,7 +236,7 @@ export function Shell({ userName, tenantId, tenants, permissions, children }: Sh
           <span className="hidden max-w-36 truncate xl:inline">{userName}</span>
         </Link>
         <StepUpDialog />
-            <Link className={shellButton} href="/settings/manav" title="Settings" aria-label="Settings"><Settings className="size-4" /></Link>
+        <Link className={shellButton} href="/settings/manav" title={t("nav.settings")} aria-label={t("nav.settings")}><Settings className="size-4" aria-hidden /></Link>
         <PasscodeDialog />
         <WorkingDateControl className={clsx(shellButton, "px-2 max-lg:hidden")} />
         <LockScreen className={clsx(shellButton, "px-2 max-lg:hidden")} onSignOut={logout} />
