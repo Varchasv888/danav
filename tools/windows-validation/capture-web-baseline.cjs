@@ -10,6 +10,7 @@ const screens = [
   ["daily-sales", "/reports/daily-sales"],
   ["pos-settings", "/settings/pos"],
   ["print-receipt-sample", "/print/sample/receipt"],
+  ["print-invoice-sample", "/print/sample/invoice"],
 ];
 
 async function visit(page, base, route) {

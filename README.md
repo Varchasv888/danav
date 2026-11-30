@@ -1,4 +1,4 @@
-# Varchasv ERP Systems
+# Manav ERP
 
 Accounting, GST, inventory, purchasing, sales and payroll for Indian businesses. It runs **online**
 (Next.js web app + Fastify API) and **offline** (a Flutter app for Windows, macOS, Linux, Android and iOS).
@@ -18,10 +18,9 @@ Accounting, GST, inventory, purchasing, sales and payroll for Indian businesses.
 | `docs/api.md` | API reference, generated from the routes (`npm run docs:api -w @varchasv/api`). |
 | `TESTING.md` | Guide for people testing the system by hand. |
 
-## Windows desktop project
+## Manav Windows project
 
-See the [source audit](AUDIT.md), [desktop architecture](ARCHITECTURE.md), [verification status](PERF_REPORT.md), [visual change log](DEGRADATIONS.md), and [Windows acceptance script](WINDOWS_MANUAL_TEST.md). The [baseline instructions](tools/windows-validation/README.md) give exact web commands and the capture matrix. A desktop target and installer are pending.
-
+See the [audit](AUDIT.md), [architecture](ARCHITECTURE.md), [feature register](FEATURES.md), [GST removal report](GST_REMOVAL_REPORT.md), [performance report](PERF_REPORT.md), and [Windows acceptance script](WINDOWS_MANUAL_TEST.md). Start with the [pre-change baseline checklist](tools/windows-validation/README.md). The x64 Standalone and x86 Terminal installers are pending.
 ## Run it locally
 
 Requirements: Node 24+, Docker, Flutter (installed at `E:\sdk\flutter`).
