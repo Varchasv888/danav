@@ -1,6 +1,6 @@
 # Manav Windows status
 
-**No setup executable was generated locally.** The build script stopped because `rustup.exe` was unavailable. An earlier offline Cargo check reached dependency resolution and stopped at missing `reqwest`. TypeScript `--noEmit` reported missing workspace dependencies and Node types. No screenshot or target performance measurement was produced.
+**Both Windows setup executables are pending.** The locked source built in Linux and the staged runtime passed its synthetic PostgreSQL, auth, backup and shutdown smoke. Windows junction creation returned `EPERM` on the connected G: checkout and in the writable local C: temporary directory. Windows installer and 4 GB acceptance remain unverified.
 
 | Milestone | Item | Status | Evidence or gap |
 |---|---|---|---|
@@ -30,4 +30,15 @@ Additional source verification: the native DPAPI Rust module compiled to Rust me
 |---|---|---|
 | POS allocation in paise | DONE-VERIFIED | Three Node tests passed, covering exact totals across 5,888 valid small-input combinations, no negative or oversized line shares, and large integer amounts. |
 | Installer verifier helpers | DONE-VERIFIED | PowerShell parsed both scripts and the PE detector correctly identified the locally linked x64 DPAPI probe. Installation and uninstall themselves remain unrun. |
-| Desktop management auth | DONE-UNVERIFIED | Unauthenticated management API requests now return JSON 401 instead of page redirects. Access remains restricted to local owners/admins. Smoke test awaits the runnable stack. |
+| Desktop management auth | DONE-UNVERIFIED | Unauthenticated management API requests now return JSON 401 instead of page redirects. Access remains restricted to local owners/admins. The Linux staged smoke verified the rejection and the authenticated owner path. |
+
+## Linux continuation
+
+| Item | Status | Evidence |
+|---|---|---|
+| Production web and Next standalone | DONE-VERIFIED | Locked npm install, regular production build, standalone Next build, domain and DB compile, API and web TypeScript checks, and staged Fastify and migration bundles succeeded on Linux. |
+| Domain, auth, POS and warehouse tests | DONE-VERIFIED | 395 Vitest domain tests, 3 stand-alone allocation tests, and 46 API tests against PostgreSQL 17.12 passed. |
+| Staged local stack | DONE-VERIFIED | Verified first-run business setup, login, unlock, step-up, unauthenticated backup denial, backup and isolated restore, idempotent clone-only price rehearsal and clean PostgreSQL shutdown. The Linux fixture uses a scratch credential-helper substitute. |
+| Browser and brand | DONE-VERIFIED | Chromium login/logout and key screens passed all six viewport/DPI combinations on both revisions. Candidate checks opened Settings through the header. Native UI and device verification are pending. |
+| Windows packages and Windows performance | NOT DONE | Both setup executables and target-machine acceptance remain pending. Junction creation is denied in this managed Windows session. |
+| Full tax removal and Flutter cutover | NOT DONE | Active billing still includes existing tax code and database columns. The verified rehearsal ran on synthetic data only. |

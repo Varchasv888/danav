@@ -1,6 +1,6 @@
 # Visual degradation log
 
-There are no visual changes in this review. The lite-mode setting has not been implemented, and no CSS changes or WebView2 flags have been applied.
+The default interface uses the existing motion and effects. The optional Lite mode suppresses motion when enabled. Its effect on the performance budgets is unmeasured. No performance-related visual degradation or WebView2 flags were added in this pass.
 
 Record each future experiment with its screen, code location, target hardware, trace, baseline and candidate numbers, and visible effect. Only ship measured improvements. Try adjustments in this order.
 

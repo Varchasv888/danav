@@ -1,6 +1,6 @@
 # Manav plug-and-play features
 
-**Status:** Requested release scope, awaiting the pre-change baseline. This register tracks intended behavior and the reason for each feature.
+This register tracks the requested release behavior and the reason for each feature. [STATUS.md](STATUS.md) records verification and open items.
 
 | Feature | Reason and required behavior |
 |---|---|

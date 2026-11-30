@@ -1,6 +1,6 @@
 # Manav assumptions
 
-- The source import of upstream `15bc6284155364ec004788910cf4d057ea24d4a4` is the visual baseline. The build uses a detached worktree to capture its screenshots later.
+- The source import of upstream `15bc6284155364ec004788910cf4d057ea24d4a4` is the visual baseline. A detached worktree and the candidate produced Linux Chromium captures from one-year synthetic fixtures. Native WebView2 comparison still requires Windows.
 - The first release uses Next SSR and real database credentials. The legacy login route remains addressable. Prior environment-only logins require a real account/password reset.
 - One installer edition per Windows user. x64 Standalone owns data in `%LOCALAPPDATA%\Manav`; x86 Terminal needs a trusted HTTPS host and ships without a local runtime.
 - LAN is off by default. Host operators provide a private interface, trusted TLS certificate and scoped firewall rule explicitly. The app stays open on the serving PC.

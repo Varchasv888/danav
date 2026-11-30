@@ -42,3 +42,21 @@ On a clean 4 GB, four-thread target, compare the initial tune after clean boot, 
 The first Windows milestone uses the Next SSR sidecar. The starting idle ceiling is **1.0 GB total**, with **120 MB Fastify** and **250 MB PostgreSQL** sub-budgets. M3 keeps **800 MB idle** and **1.1 GB POS load**. The full budget remains unmeasured. The [whole-stack sampler](tools/windows-validation/Measure-ManavStack.ps1) records the shell and associated WebView2, Next, Fastify, the supervisor tree, and the app-owned PostgreSQL process tree.
 
 The build script stopped locally because `rustup.exe` was missing. Offline Cargo could not resolve `reqwest`, and global TypeScript could not typecheck the app without workspace dependencies and Node types. No product builds, PostgreSQL migrations, screenshots or 4 GB benchmarks were run in this pass.
+
+## Linux engineering validation
+
+Both versions built from their locked dependencies. Chromium 158.0.8127.0 ran the imported baseline and candidate with disposable one-year datasets at 1366×768 and 1920×1080, each with simulated 100%, 125% and 150% scaling. The 1366×768/150% browser image was 1367×768 because of CSS viewport rounding. All 66 paired images had matching pixel dimensions. Each pair differed by at most 1.24% of pixels at a per-channel threshold greater than 16 on a 0–255 scale. The candidate also captured six Settings screens via its header control. Major initial invoice differences came from capture before the loading skeleton finished. After waiting for the invoice heading, all invoice pairs fell within the comparison range. The raw captures were in the Linux workspace, which disconnected before the images were saved to the shared archive.
+
+A separate Linux sample used the staged SSR supervisor with PostgreSQL 17.12 and headless Chromium at 1366×768/125%. These timed HTTP readiness and browser events, and sampled RSS and PSS in MiB. They are engineering observations on an unconstrained environment. Windows WebView2 working-set/private-byte limits and the soak budget require the actual 4 GB machine or VM.
+
+| Measure | Linux sample |
+|---|---:|
+| Fresh database initialization through HTTP readiness | 2.94 s |
+| Existing database launch through HTTP readiness | 1.65 s |
+| Direct POS navigation to Billing heading | 224 ms |
+| Combined dashboard idle PSS / summed RSS | 623 / 992 MiB |
+| Combined POS catalogue open PSS / summed RSS | 671 / 1,039 MiB |
+| Fastify dashboard idle PSS / RSS | 143 / 166 MiB |
+| PostgreSQL dashboard idle PSS / summed RSS | 36 / 117 MiB |
+
+PSS proportionally accounts for shared pages. Summed RSS counts shared pages in multiple processes. The preliminary Fastify numbers exceed the numeric 120 MB starting target even by PSS. The proper Windows measurement is still due. No React Profiler run, constrained Windows measurement, scrolling benchmark or 30-minute soak was completed. This sampling did not justify a production change to V8 flags, the CSS, or a static export cutover.

@@ -4,6 +4,8 @@ Manav provides sales, POS, inventory, purchasing, accounting and payroll. This c
 
 ## Build on Windows
 
+If you downloaded the source archive, extract it and run `git clone --branch desktop/windows-tauri .\Manav-Windows-Source.bundle .\manav` from the extracted directory. Use the new `manav` checkout for the build.
+
 From the repository root in PowerShell 7.2+ on x64 Windows:
 
 ```powershell

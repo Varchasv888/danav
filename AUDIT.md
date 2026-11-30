@@ -1,4 +1,4 @@
-# Varchasv ERP code review
+# Manav ERP code review
 
 Reviewed the source archive dated 30 November 2026. The ZIP comment identifies upstream revision `15bc6284155364ec004788910cf4d057ea24d4a4`. Local archive SHA-256 is `98727b773811d41a7e7240628bf2ce22f8556cb305611cd8a468a4b6510ed05b`.
 
@@ -85,3 +85,11 @@ No operation is approved for a Rust performance port from source inspection. Rec
 | Medium | `apps/web/app/(app)/settings/layout.tsx`, `apps/web/lib/settings-tabs.ts`, `apps/web/components/Shell.tsx` | Reuse existing navigation and Settings patterns, extend with admin-gated host actions, and compare the button and new screens against the baseline. |
 
 The rebrand scan covered **2,195 tracked files** and found **821 legacy-brand candidate files** including internal identifiers, generated outputs and path matches. The GST scan found **737 direct candidate files** and **468 files containing related money or tax terms**. A focused non-GST scan found 313 overlapping candidates. The [inventory](CHANGE_SCOPE_INVENTORY.tsv) lists each match by category and path. No app-facing brand string or executable was changed at this stage. The audit and newly authored deliverable titles now refer to Manav. Original revision references, installer provenance, compatibility notes and the scan deliberately retain historical names.
+
+## Verification follow-up
+
+- A01–A03. The desktop signup requires a per-boot key. The legacy local-login endpoint now uses a real database account. The API regression rejects another owner's credential, checks the session's tenant, and verifies unlock and step-up with the correct password. The staged Linux smoke exercises those endpoints too. Previous environment-only accounts require valid database credentials.
+- A07 and A27. Selected POS and store-scope suites passed against PostgreSQL 17.12. The remaining inventory and POS permission matrix needs dedicated coverage.
+- High, `scripts/smoke-manav.mjs`. The two-year remote test fixture exceeded the normal API rate limit. Both revisions now use matching one-year fixtures. Production rate limits remain enabled during verification.
+- Medium, `tools/windows-validation/capture-web-baseline.cjs`. Browser load could capture the invoice skeleton. The harness now waits for the invoice heading and exercises the actual candidate Settings link.
+- Branding scan follow-up. The login and header marks, tab-title cleanup, backup-failure email, and a deployment error still showed or referenced the former branding. They now use Manav. Internal package names, API routes and historical tab storage keys retain compatibility.
