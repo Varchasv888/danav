@@ -176,8 +176,8 @@ try {
     try {
         $env:CARGO_TARGET_DIR = Join-Path $stage 'cargo'
         $tauri = @('exec','--yes','--package=@tauri-apps/cli@2.9.6','--','tauri','build','--bundles','nsis')
-        Run-Step 'Build x64 Standalone NSIS' $npm ($tauri + @('--target','x86_64-pc-windows-msvc','--config','src-tauri/tauri.standalone.json'))
-        Run-Step 'Build x86 Terminal NSIS' $npm ($tauri + @('--target','i686-pc-windows-msvc'))
+        Run-Step 'Build x64 Standalone NSIS' $npm ($tauri + @('--target','x86_64-pc-windows-msvc','--config','src-tauri/tauri.standalone.json','--','--locked'))
+        Run-Step 'Build x86 Terminal NSIS' $npm ($tauri + @('--target','i686-pc-windows-msvc','--','--locked'))
         foreach ($entry in @(@{ Target = 'x86_64-pc-windows-msvc'; Name = 'Manav-Standalone-x64-Setup.exe' },
                              @{ Target = 'i686-pc-windows-msvc'; Name = 'Manav-Terminal-x86-Setup.exe' })) {
             $files = @(Get-ChildItem -LiteralPath (Join-Path $env:CARGO_TARGET_DIR "$($entry.Target)/release/bundle/nsis") -File -Filter '*setup.exe')
