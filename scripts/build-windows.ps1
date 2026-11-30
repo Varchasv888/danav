@@ -1,6 +1,10 @@
 #Requires -Version 7.2
 [CmdletBinding()]
-param([switch] $SkipScreenshots, [switch] $VerifyInstalledPackages)
+param(
+    [switch] $SkipScreenshots,
+    [switch] $VerifyInstalledPackages,
+    [string] $RustToolchainDirectory
+)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 Set-StrictMode -Version Latest
@@ -54,10 +58,9 @@ function Verify-Download([string] $Url, [string] $Sha256, [string] $Destination)
     }
 }
 
-function Verify-Authenticode([string] $Path, [switch] $AllowPublisherArchiveOnly) {
+function Verify-Authenticode([string] $Path) {
     $signature = Get-AuthenticodeSignature -LiteralPath $Path
     if ($signature.Status -eq 'Valid') { return }
-    if ($AllowPublisherArchiveOnly -and $signature.Status -eq 'NotSigned') { return }
     throw "Authenticode verification failed on $Path ($($signature.Status))."
 }
 
@@ -70,6 +73,19 @@ function Copy-Tree([string] $Source, [string] $Destination) {
 Push-Location -LiteralPath $root
 try {
     if (!$IsWindows -or ![Environment]::Is64BitOperatingSystem) { throw 'Build on an x64 Windows machine.' }
+    if ($RustToolchainDirectory) {
+        $toolchain = (Resolve-Path -LiteralPath $RustToolchainDirectory).Path
+        $cargoHome = Join-Path $toolchain 'cargo'
+        $rustupHome = Join-Path $toolchain 'rustup'
+        $toolBin = Join-Path $cargoHome 'bin'
+        if (!(Test-Path -LiteralPath (Join-Path $toolBin 'rustup.exe') -PathType Leaf) -or
+            !(Test-Path -LiteralPath $rustupHome -PathType Container)) {
+            throw 'The portable Rust directory must contain cargo/bin/rustup.exe and a rustup directory.'
+        }
+        $env:CARGO_HOME = $cargoHome
+        $env:RUSTUP_HOME = $rustupHome
+        $env:Path = $toolBin + [IO.Path]::PathSeparator + $env:Path
+    }
     $node = Require-Command 'node.exe' 'Install x64 Node 24 LTS from https://nodejs.org/.'
     $npm = Require-Command 'npm.cmd' 'Install npm with Node 24 LTS.'
     $git = Require-Command 'git.exe' 'Install Git for Windows and reopen PowerShell.'
@@ -133,16 +149,16 @@ try {
     [void](New-Item -ItemType Directory -Force -Path $pgBin,$nodeRuntime)
     foreach ($binary in @('postgres','pg_ctl','initdb','psql','pg_dump','pg_restore','pg_isready')) {
         $source = Join-Path $pgSource "bin/$binary.exe"
-        Verify-Authenticode $source -AllowPublisherArchiveOnly
+        Verify-Authenticode $source
         Copy-Item -LiteralPath $source -Destination $pgBin -Force
     }
     foreach ($binary in (Get-ChildItem -LiteralPath (Join-Path $pgSource 'bin') -Filter '*.dll' -File)) {
-        Verify-Authenticode $binary.FullName -AllowPublisherArchiveOnly
+        Verify-Authenticode $binary.FullName
         Copy-Item -LiteralPath $binary.FullName -Destination $pgBin -Force
     }
     Copy-Tree (Join-Path $pgSource 'lib') (Join-Path $pgRuntime 'lib')
     foreach ($binary in (Get-ChildItem -LiteralPath (Join-Path $pgRuntime 'lib') -Filter '*.dll' -File -Recurse)) {
-        Verify-Authenticode $binary.FullName -AllowPublisherArchiveOnly
+        Verify-Authenticode $binary.FullName
     }
     Copy-Tree (Join-Path $pgSource 'share') (Join-Path $pgRuntime 'share')
     $pgLicenses = @(Get-ChildItem -LiteralPath $pgSource -File -Recurse | Where-Object { $_.Name -match 'license|copyright|legalnotice|copying' -and $_.Extension -notin '.exe','.dll' })

@@ -12,7 +12,7 @@ From the repository root in PowerShell 7.2+ on x64 Windows:
 pwsh -NoProfile -File .\scripts\build-windows.ps1
 ```
 
-The script checks Node 24, Git, Rust MSVC x64/i686, Visual Studio C++ and WebView2. It writes setup executables and a results directory to `dist`. The [Windows CI workflow](.github/workflows/windows-build.yml) also installs and uninstalls both packages in a disposable Windows profile. It publishes installation executables only if that job succeeds. Build and smoke logs are uploaded on failure as well.
+A checkout with the portable Rust toolchain can add `-RustToolchainDirectory G:\manav\build-toolchain` to use that installation without changing the system PATH. If junction creation is denied, run from a regular PowerShell session and a writable local NTFS checkout. The script checks Node 24, Git, Rust MSVC x64/i686, Visual Studio C++ and WebView2. It writes setup executables and a results directory to `dist`. The [Windows CI workflow](.github/workflows/windows-build.yml) also installs and uninstalls both packages in a disposable Windows profile. It publishes installation executables only if that job succeeds. Build and smoke logs are uploaded on failure as well.
 
 | Planned artifact | Contents |
 |---|---|

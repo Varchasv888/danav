@@ -11,7 +11,7 @@ Source revision `15bc6284155364ec004788910cf4d057ea24d4a4`. This is a verificati
 | Longest list scroll | 60 fps | Unmeasured | Unmeasured |
 | Longest common-flow main-thread task | ≤50 ms | Unmeasured | Unmeasured |
 | 30-minute soak vs post-warm-up memory | ≤+10% | Unmeasured | Unmeasured |
-| Chromium / WebView2 visual baseline | 2 resolutions × 3 DPI settings | Blocked | No build |
+| Chromium / WebView2 visual baseline | 2 resolutions × 3 DPI settings | Captured in Linux Chromium | Native WebView2 pending |
 | Installer, install/uninstall and missing WebView2 | Windows 10 1809+ x86 and x64, Windows 11 x64 | N/A | No installers |
 
 ## Evidence from this workspace
