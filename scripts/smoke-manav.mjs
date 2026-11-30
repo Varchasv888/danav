@@ -26,7 +26,9 @@ function command(exe, args, env) {
 const processHandle = spawn(path.join(runtime, "node", "node.exe"), [path.join(runtime, "supervisor.mjs"), fixture],
   { windowsHide: true, stdio: ["pipe", "pipe", "ignore"] });
 processHandle.stdin.on("error", () => {});
-const closed = new Promise((resolve) => processHandle.once("close", resolve));
+const closed = new Promise((resolve) => processHandle.once("close", (code, signal) => resolve({ code, signal })));
+let startupError;
+processHandle.once("error", (error) => { startupError = error; });
 const lines = readline.createInterface({ input: processHandle.stdout });
 
 async function startup() {
@@ -37,7 +39,7 @@ async function startup() {
       if (value.error) throw new Error(value.error);
       if (value.url) return new URL(value.url);
     }
-    throw new Error("Standalone runtime exited before readiness.");
+    throw startupError ?? new Error("Standalone runtime exited before readiness.");
   } finally { clearTimeout(deadline); }
 }
 
@@ -91,6 +93,7 @@ async function testCatalogueRehearsal(origin, cookie, archive) {
   testPrice("118.0000");
 }
 
+let smokePassed = false;
 try {
   const start = await startup();
   const origin = start.origin;
@@ -106,7 +109,7 @@ try {
   });
   assert.equal(blockedSetup.status, 403);
   await command(process.execPath, ["--import", "tsx", "apps/api/scripts/seed-demo.ts",
-    "--url", origin + "/api", "--email", email, "--business", "Manav Disposable Baseline"],
+    "--url", origin + "/api", "--email", email, "--business", "Manav Disposable Baseline", "--years", "0"],
     { MANAV_SMOKE_SETUP_KEY: key, DEV_DEMO_PASSWORD: password });
   const login = await fetch(origin + "/api/auth/local-login", {
     method: "POST", headers: { "content-type": "application/json", origin }, body: JSON.stringify({ email, password }),
@@ -117,8 +120,19 @@ try {
   const cookie = session.split(";")[0];
   const me = await fetch(origin + "/api/auth/me", { headers: { cookie } });
   assert.equal(me.status, 200);
-  assert.equal((await me.json()).role, "owner");
+  const identity = await me.json();
+  assert.equal(identity.role, "owner");
+  assert.equal(identity.user.email, email);
+  for (const [action, candidate, expected] of [["unlock", "incorrect fixture password", 400],
+    ["unlock", password, 200], ["step-up", password, 200]]) {
+    const response = await fetch(origin + "/api/auth/" + action, {
+      method: "POST", headers: { "content-type": "application/json", cookie, origin },
+      body: JSON.stringify({ password: candidate }),
+    });
+    assert.equal(response.status, expected, "Credential check failed: " + action);
+  }
   report.push("First business and owner creation, restricted setup and database-account login passed.");
+  report.push("The same database account passed unlock and step-up; unlock rejected a wrong password.");
 
   async function admin(action, payload = {}) {
     const response = await fetch(origin + "/api/desktop-control?action=" + action, {
@@ -146,17 +160,30 @@ try {
     await command(process.execPath, ["tools/windows-validation/capture-web-baseline.cjs"], {
       BASELINE_URL: origin, BASELINE_LOGIN: email, BASELINE_PASSWORD: password,
       BASELINE_FIXTURE_CONFIRMED: "yes", BASELINE_OUTPUT: path.join(results, "candidate"),
-      BASELINE_REVISION: process.env.MANAV_CANDIDATE_REVISION ?? "candidate",
+      BASELINE_REVISION: process.env.MANAV_CANDIDATE_REVISION ?? "candidate", BASELINE_MANAV_SETTINGS: "1",
     });
     report.push("Candidate Chromium screenshots captured.");
   }
+  smokePassed = true;
 } catch (error) {
   report.push("FAILED: " + error.message);
   throw error;
 } finally {
   processHandle.stdin.end("stop\n");
   const force = setTimeout(() => processHandle.kill(), 45000);
-  await closed;
+  const exit = await closed;
   clearTimeout(force);
+  const stillPresent = await Promise.all(["runtime.json", "postgres/postmaster.pid"].map(async (file) => {
+    try {
+      await readFile(path.join(fixture, file));
+      return true;
+    } catch (error) {
+      return error.code !== "ENOENT";
+    }
+  }));
+  const stopped = exit.code === 0 && stillPresent.every((value) => !value);
+  if (smokePassed) report.push(stopped ? "Supervisor exited cleanly and PostgreSQL removed its PID file."
+    : "FAILED: Supervisor or PostgreSQL did not stop cleanly.");
   await writeFile(path.join(results, "smoke.txt"), report.join("\n") + "\n");
+  if (smokePassed) assert.ok(stopped, "Manav shutdown was incomplete.");
 }

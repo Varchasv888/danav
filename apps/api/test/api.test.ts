@@ -80,6 +80,29 @@ describe("signup and session", () => {
   it("refuses tenant routes without a session", async () => {
     expect((await app.inject({ url: "/companies" })).statusCode).toBe(401);
   });
+
+  it("binds local login and password checks to the same database account", async () => {
+    const email = `local-${run}@test.varchasv.in`;
+    const password = "Distinct credential for local sign-in";
+    const account = await signup("local", { password });
+    expect(account.res.statusCode).toBe(201);
+    const localLogin = (value: string) => app.inject({
+      method: "POST", url: "/auth/local-login", payload: { email, password: value },
+    });
+    expect((await localLogin("correct horse battery")).statusCode).toBe(401);
+    const login = await localLogin(password);
+    expect(login.statusCode).toBe(200);
+    const session = login.cookies.find((c) => c.name === "vsid");
+    expect(session).toBeDefined();
+    const headers = { cookie: `vsid=${session?.value}` };
+    const me = await app.inject({ url: "/auth/me", headers });
+    expect(me.json()).toMatchObject({ user: { email }, tenantId: account.body.tenantId, role: "owner" });
+    expect(me.json().tenants.map((tenant: { tenantId: string }) => tenant.tenantId)).toEqual([account.body.tenantId]);
+    for (const url of ["/auth/unlock", "/auth/step-up"]) {
+      const verified = await app.inject({ method: "POST", url, headers, payload: { password } });
+      expect(verified.statusCode).toBe(200);
+    }
+  });
 });
 
 describe("tenant isolation", () => {

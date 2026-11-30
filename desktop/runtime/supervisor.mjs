@@ -129,7 +129,7 @@ async function startDatabase() {
     if (running) await run(pg("pg_ctl"), ["-D", cluster, "-m", "fast", "-w", "-t", "25", "stop"]);
   }
   const tuning = [
-    "listen_addresses=127.0.0.1", "port=" + dbPort, "shared_buffers=32MB",
+    "listen_addresses=127.0.0.1", "unix_socket_directories=", "port=" + dbPort, "shared_buffers=32MB",
     "work_mem=2MB", "maintenance_work_mem=32MB", "autovacuum_work_mem=16MB",
     "max_connections=12", "autovacuum_max_workers=2", "min_wal_size=64MB",
     "max_wal_size=256MB", "fsync=on", "full_page_writes=on", "synchronous_commit=on",

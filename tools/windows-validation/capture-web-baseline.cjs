@@ -58,6 +58,7 @@ async function run() {
   const browser = await chromium.launch(BASELINE_CHROMIUM_PATH
     ? { executablePath: BASELINE_CHROMIUM_PATH }
     : { channel: "msedge" });
+  const captureManavSettings = process.env.BASELINE_MANAV_SETTINGS === "1";
   const manifest = {
     browser: browser.version(),
     origin: base.origin,
@@ -106,10 +107,19 @@ async function run() {
           for (const [key, route] of screens) {
             await visit(page, base, route);
             await onRoute(page, base, route);
+            if (key === "sales-invoices") await page.getByRole("heading", { name: "Sales invoices", exact: true }).waitFor();
+            if (captureManavSettings && key === "pos-billing") await page.getByRole("link", { name: "Settings", exact: true }).waitFor();
             await capture(page, folder, key);
           }
 
           await visit(page, base, "/dashboard");
+          if (captureManavSettings) {
+            await page.getByRole("link", { name: "Settings", exact: true }).click();
+            await onRoute(page, base, "/settings/manav");
+            await page.getByRole("heading", { name: "Manav Settings", exact: true }).waitFor();
+            await capture(page, folder, "manav-settings");
+            await visit(page, base, "/dashboard");
+          }
           await page.getByRole("button", { name: "Sign out", exact: true }).click();
           await onRoute(page, base, "/login");
           await visit(page, base, "/dashboard");

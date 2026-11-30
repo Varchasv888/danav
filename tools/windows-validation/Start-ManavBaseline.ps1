@@ -175,7 +175,7 @@ GRANT CONNECT ON DATABASE varchasv TO varchasv_app;
     & $psql @psqlOptions -d varchasv -c 'ALTER TABLE sessions ADD COLUMN IF NOT EXISTS local_role varchar(10);'
     Assert-Exit 'Original local login fixture schema'
     Remove-Item Env:PGPASSWORD
-    & $npm run demo:seed -- --email $demoEmail --business 'Manav Disposable Baseline'
+    & $npm run demo:seed -- --email $demoEmail --business 'Manav Disposable Baseline' --years 0
     Assert-Exit 'Original demo seed'
     $env:NODE_ENV = 'production'
     & $npm run build -w '@varchasv/web'
