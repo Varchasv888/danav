@@ -1,4 +1,5 @@
 import { dec, money, round2, sum, roundOffToRupee, type DecimalInput } from "./money.js";
+import { invoiceLineNet } from "./invoice-money.js";
 import { findState } from "./states.js";
 
 /**
@@ -69,9 +70,7 @@ export function supplyKind(ctx: TaxContext): SupplyKind {
 }
 
 export function computeLineTax(line: LineInput, ctx: TaxContext): LineTax {
-  const gross = dec(line.qty).times(line.rate);
-  const taxable = round2(gross.minus(line.discount ?? 0));
-  if (taxable.isNegative()) throw new Error("line discount exceeds line value");
+  const taxable = invoiceLineNet(line);
   const rate = dec(line.gstRate);
   const kind = supplyKind(ctx);
   const zeroRated = (kind === "export" || kind === "sez") && ctx.lut;

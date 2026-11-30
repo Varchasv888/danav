@@ -1,6 +1,6 @@
 # Manav GST and tax removal scope
 
-**Status:** Source inventory complete for the tracked tree. Scope and catalogue price decisions are confirmed. Application, Flutter, schema and migration work awaits the original UI baseline.
+**Status:** Source inventory complete for the tracked tree. Scope and catalogue price decisions are confirmed. The screenshot gate was lifted. Shared invoice money and a clone-only reversible catalogue-price rehearsal are implemented. Production tax removal, fresh schema and Flutter cutover remain pending.
 
 ## The tax decision
 
@@ -49,3 +49,5 @@ For post-cutover **new bills**, target `subtotal − discounts + rounding` in th
 3. Build an explicit forward and reverse migration for an existing **disposable clone**. Archive original GST-bearing rows, schema and version metadata in an access-controlled, checksummed backup outside the runtime schema. Keep posted journals, inventory movements, settlement amounts, historical totals and document IDs intact. Legacy values can be retained in a restricted migration archive for downgrade, subject to the approved policy.
 4. Rehearse dump and restore into a new cluster, including roles/grants, migration journal, sequences, row counts, monetary totals, audit chain, and a document with pending device sync. Rollback after users write into Manav requires a reviewed reconciliation path for those new writes. Require a verified backup and explicit user approval before applying a destructive step to real data.
 5. Run old engine with GST values zeroed against the new calculator for quantity, line and invoice discounts, repeated rounding boundaries, negative rounding, returns, exchanges, split payments, journals and inventory. Verify explicitly inclusive-price cases, tax-free preview/output, and cross-client decimal parity. Retain historic tax vectors as migration evidence. Replace affected runtime tests with tax-free billing, accounting, payroll, book depreciation and migration coverage.
+
+Implementation details and safety gates are in [Tax cutover rehearsal](packages/db/manav-tax-rehearsal/README.md). The current active release path still includes tax behavior and must not be represented as tax-free.
