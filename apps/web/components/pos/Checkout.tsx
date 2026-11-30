@@ -306,16 +306,26 @@ export function Checkout({ lines, items, settings, customers, submit, onDone, vo
     } catch (err) { setPromoError(promoText(err instanceof ApiError && err.status === 404 ? "voucher_not_found" : err)); }
   }
 
+  const lookupVersion = useRef(0);
+  const inferredName = useRef<string | null>(null);
   async function lookup(v: string) {
+    const version = ++lookupVersion.current;
+    const previousName = inferredName.current;
+    inferredName.current = null;
+    if (previousName) setName((current) => current === previousName ? "" : current);
     setPhone(v);
     setBalance(null);
     setHistory(null);
     if (!/^[6-9]\d{9}$/.test(v)) return;
     try {
       const h = await api<History>(`/pos/customers/${v}`);
+      if (version !== lookupVersion.current) return;
       setHistory(h);
       if (settings.loyaltyEnabled && (h.visits > 0 || h.points > 0)) setBalance(h.points);
-      if (h.name) setName((n) => n || h.name!);
+      if (h.name) {
+        inferredName.current = h.name;
+        setName((current) => current || h.name!);
+      }
     } catch { /* unknown customer: they join on this bill */ }
   }
   useEffect(() => { if (initialPhone) void lookup(initialPhone); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -379,7 +389,7 @@ export function Checkout({ lines, items, settings, customers, submit, onDone, vo
               <Input id="co-phone" value={phone} onChange={(e) => void lookup(e.target.value.replace(/\D/g, "").slice(0, 10))} inputMode="tel" className="num pl-8" />
             </div>
           </Field>
-          {phone.length === 10 ? <Field label={t("pos.billing.customerName")} htmlFor="co-name"><Input id="co-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></Field> : null}
+          {phone.length === 10 ? <Field label={t("pos.billing.customerName")} htmlFor="co-name"><Input id="co-name" value={name} onChange={(e) => { inferredName.current = null; setName(e.target.value); }} maxLength={80} /></Field> : null}
           {settings.loyaltyEnabled && settings.referralPoints && phone.length === 10 && balance === null ? (
             <Field label={t("pos.promo.referredBy")} htmlFor="co-ref" hint={t("pos.promo.referredHint", { points: settings.referralPoints })}>
               <Input id="co-ref" value={referredBy} onChange={(e) => setReferredBy(e.target.value.replace(/\D/g, "").slice(0, 10))} inputMode="tel" className="num" />

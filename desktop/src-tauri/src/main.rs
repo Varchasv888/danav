@@ -114,6 +114,7 @@ fn start_runtime(resources: PathBuf, data: PathBuf, desktop: Arc<Mutex<Runtime>>
     let mut child = Command::new(runtime.join("node").join("node.exe"))
         .arg(runtime.join("supervisor.mjs"))
         .arg(&data)
+        .env("MANAV_SHELL_EXE", std::env::current_exe()?)
         .current_dir(&runtime)
         .creation_flags(0x0800_0000)
         .stdin(Stdio::piped())

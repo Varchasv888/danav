@@ -119,12 +119,21 @@ export function Billing({ terminals, items: allItems, settings, customers, vouch
   const t = useTranslations();
   const { terminal, usable, choose } = useTerminal(terminals);
   // The store's own rates over the usual ones, for the counter in use.
-  const [rates, setRates] = useState<Record<string, string>>({});
+  const [branchRates, setBranchRates] = useState<{ warehouse: string; values: Record<string, string> }>();
+  const warehouse = terminal?.deviceId ? undefined : terminal?.warehouseId;
   useEffect(() => {
-    if (!terminal?.warehouseId || terminal.deviceId) { setRates({}); return; }
-    api<{ rates: Record<string, string> }>(`/pos/branch-prices?warehouseId=${terminal.warehouseId}`).then((r) => setRates(r.rates)).catch(() => setRates({}));
-  }, [terminal?.warehouseId, terminal?.deviceId]);
-  const items = useMemo(() => allItems.map((i) => (rates[i.id] ? { ...i, saleRate: rates[i.id]! } : i)), [allItems, rates]);
+    if (!warehouse) return;
+    let active = true;
+    api<{ rates: Record<string, string> }>(`/pos/branch-prices?warehouseId=${warehouse}`)
+      .then(({ rates }) => { if (active) setBranchRates({ warehouse, values: rates }); })
+      .catch(() => { if (active) setBranchRates({ warehouse, values: {} }); });
+    return () => { active = false; };
+  }, [warehouse]);
+  const rates = branchRates?.warehouse === warehouse ? branchRates?.values : undefined;
+  const items = useMemo(() => rates ? allItems.map((item) => {
+    const price = rates[item.id];
+    return price === undefined ? item : { ...item, saleRate: price };
+  }) : allItems, [allItems, rates]);
   // Billing goods out on approval starts with the pieces still out; take away the ones the customer is not keeping.
   const [cart, setCart] = useState<CartLine[]>(memo ? memo.lines.map((l) => ({ itemId: l.itemId, qty: l.qty })) : []);
   const [done, setDone] = useState<Bill | null>(null);

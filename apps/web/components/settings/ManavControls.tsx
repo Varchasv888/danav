@@ -5,6 +5,7 @@ import { Button, Card, Input } from "@/components/ui";
 
 type Runtime = {
   stage: string;
+  autoStart: boolean;
   data: string;
   pgPort: number;
   lanOrigin?: string;
@@ -101,6 +102,11 @@ export function ManavControls({ admin, standalone }: { admin: boolean; standalon
           document.documentElement.dataset.manavLite = enabled ? "1" : "0";
           localStorage.setItem("manav.lite", enabled ? "1" : "0");
         }} />Lite mode</label>
+        {admin && standalone && runtime ? <label className="flex gap-2">
+          <input type="checkbox" checked={runtime.autoStart} disabled={busy}
+            onChange={(event) => void action("autostart", { enabled: event.target.checked })} />
+          Start Manav at Windows sign-in
+        </label> : null}
       </Card>
       <Card className="space-y-2 p-4">
         <h2 className="font-semibold">Scanner test</h2>

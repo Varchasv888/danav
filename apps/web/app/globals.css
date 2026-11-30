@@ -554,3 +554,12 @@ table[data-grid] tbody :where(input, select):focus {
 table[data-voucher] { border-collapse: collapse; }
 table[data-voucher] :is(th, td) { border: 1px solid var(--border); }
 table[data-voucher] th { background: var(--surface-3); font-size: 0.75rem; letter-spacing: 0.03em; text-transform: uppercase; }
+
+/* Opt-in reduced motion for the local device. */
+:root[data-manav-lite="1"] *,
+:root[data-manav-lite="1"] *::before,
+:root[data-manav-lite="1"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

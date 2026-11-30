@@ -63,6 +63,7 @@ export function Shell({ userName, tenantId, tenants, permissions, children }: Sh
   // The date is read on the client so it is the user's own day.
   useEffect(() => {
     setToday(new Date());
+    try { document.documentElement.dataset.manavLite = localStorage.getItem("manav.lite") ?? "0"; } catch { /* storage may be unavailable */ }
   }, []);
 
   useEffect(() => {

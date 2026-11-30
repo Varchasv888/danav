@@ -1,6 +1,6 @@
 import { serverApi, type Me } from "@/lib/server-api";
 
-const supported = new Set(["backup", "restore", "schedule", "test", "restart", "diagnostics"]);
+const supported = new Set(["backup", "restore", "schedule", "test", "restart", "diagnostics", "autostart"]);
 
 async function route(request: Request) {
   const endpoint = process.env.MANAV_CONTROL_URL;

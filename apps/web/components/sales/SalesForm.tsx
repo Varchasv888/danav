@@ -146,12 +146,18 @@ export function SalesForm({ mode, customers, items, warehouses, homeState, initi
     api<typeof salesmen>("/salesmen").then(setSalesmen).catch(() => setSalesmen([]));
   }, [people]);
   useEffect(() => {
+    setInfo(null);
     if (mode !== "invoice" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
-    api<typeof info>(`/sales-invoices/form-info?date=${date}`).then(setInfo).catch(() => setInfo(null));
+    let active = true;
+    api<typeof info>(`/sales-invoices/form-info?date=${date}`).then((result) => { if (active) setInfo(result); }).catch(() => {});
+    return () => { active = false; };
   }, [mode, date]);
   useEffect(() => {
-    if (!customerId) { setBalance(null); return; }
-    api<{ balance: string; overdue: string; advance: string }>(`/customers/${customerId}/balance`).then(setBalance).catch(() => setBalance(null));
+    setBalance(null);
+    if (!customerId) return;
+    let active = true;
+    api<{ balance: string; overdue: string; advance: string }>(`/customers/${customerId}/balance`).then((result) => { if (active) setBalance(result); }).catch(() => {});
+    return () => { active = false; };
   }, [customerId]);
   const chooseCustomer = (id: string) => {
     const c = customerList.find((x) => x.id === id);
@@ -163,8 +169,11 @@ export function SalesForm({ mode, customers, items, warehouses, homeState, initi
   };
   useEffect(() => {
     const id = customer?.priceListId;
-    if (!id) { setListRates({}); return; }
-    api<Record<string, string>>(`/price-lists/${id}/rates`).then(setListRates).catch(() => setListRates({}));
+    setListRates({});
+    if (!id) return;
+    let active = true;
+    api<Record<string, string>>(`/price-lists/${id}/rates`).then((result) => { if (active) setListRates(result); }).catch(() => {});
+    return () => { active = false; };
   }, [customer?.priceListId]);
 
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);

@@ -16,9 +16,9 @@ function pack(r: ReceiptData, pf: Record<string, boolean | string>) {
   return { base64: Buffer.from(bytes).toString("base64"), bytes: bytes.length, agentUrl: String(pf["thermal.agentUrl"]), target: String(pf["thermal.printerTarget"]), chars };
 }
 
-export async function billBytes(tx: Tx, id: string) {
+export async function billBytes(tx: Tx, id: string, warehouseScope?: string[] | null) {
   const pf = await getPreferences(tx);
-  const bill = await getBill(tx, id);
+  const bill = await getBill(tx, id, warehouseScope);
   const title = String(pf["names.receipt"] ?? "").trim();
   return pack({ ...(bill as unknown as ReceiptData), ...(title ? { title } : {}) }, pf);
 }

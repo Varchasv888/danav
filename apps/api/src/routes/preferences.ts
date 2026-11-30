@@ -23,7 +23,7 @@ export async function preferenceRoutes(app: FastifyInstance, { db }: { db: Db })
   /** The counter receipt, the tax invoice or a test page as ESC/POS bytes for the print agent, laid out by the Thermal printer settings. */
   app.get("/pos/bills/:id/escpos", { preHandler: can("sales.view") }, async (req) => {
     const auth = requireTenant(req);
-    return withTenant(db, auth.tenantId, (tx) => billBytes(tx, IdParam.parse(req.params).id));
+    return withTenant(db, auth.tenantId, (tx) => billBytes(tx, IdParam.parse(req.params).id, auth.warehouseScope));
   });
   app.get("/sales-invoices/:id/escpos", { preHandler: can("sales.view") }, async (req) => {
     const auth = requireTenant(req);

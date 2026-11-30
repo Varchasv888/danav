@@ -7,7 +7,7 @@ import {
   closeSession, createBill, dailySummary, getBill, getSession, listBills, listTerminals,
   loyaltyMember, openSession, posSettings, savePosSettings, saveTerminal, voidBill,
   billByNumber, createPosReturn, listReturns, RETURN_GRADES, RETURN_REASONS,
-  counterSalesmen, customerHistory, holdBill, listHeld, resumeHeld,
+  counterSalesmen, customerHistory, holdBill, listHeld, resumeHeld, requirePosBill, requirePosTerminal,
 } from "../services/pos.js";
 import { resolveCompany } from "../services/accounting.js";
 import { autoSendsBill, sendBill } from "../services/sharing.js";
@@ -35,7 +35,7 @@ export const BillFields = z.object({
 export const BillLine = z.object({ itemId: z.uuid(), qty: Qty, price: Money.optional(), discount: Money.optional(), salesmanId: z.uuid().optional(), helperId: z.uuid().optional(), serials: z.array(z.string().trim().min(1).max(40)).max(500).optional() });
 
 export async function posRoutes(app: FastifyInstance, { db }: { db: Db }) {
-  const actor = (auth: { tenantId: string; user: { id: string } }, ip: string) => ({ tenantId: auth.tenantId, userId: auth.user.id, ip });
+  const actor = (auth: { tenantId: string; user: { id: string }; warehouseScope: string[] | null }, ip: string) => ({ tenantId: auth.tenantId, userId: auth.user.id, ip, warehouseScope: auth.warehouseScope });
   const run = <T>(req: Parameters<typeof requireTenant>[0], fn: (tx: Parameters<Parameters<typeof withTenant>[2]>[0], a: ReturnType<typeof actor>) => Promise<T>) => {
     const auth = requireTenant(req);
     return withTenant(db, auth.tenantId, (tx) => fn(tx, actor(auth, req.ip)));
@@ -87,14 +87,18 @@ export async function posRoutes(app: FastifyInstance, { db }: { db: Db }) {
   const Terminal = z.object({ name: z.string().trim().min(2).max(60), warehouseId: z.uuid().optional(), deviceId: z.uuid().nullable().optional(), archived: z.boolean().optional() });
   app.get("/pos/terminals", { preHandler: can("sales.view") }, async (req) => inScope(req, await run(req, (tx) => listTerminals(tx)), (t) => t.warehouseId));
   app.post("/pos/terminals", { preHandler: can("sales.edit") }, async (req, reply) => reply.code(201).send(await run(req, (tx, a) => saveTerminal(tx, a, Terminal.parse(req.body)))));
-  app.put("/pos/terminals/:id", { preHandler: can("sales.edit") }, async (req) => run(req, (tx, a) => saveTerminal(tx, a, Terminal.parse(req.body), IdParam.parse(req.params).id)));
+  app.put("/pos/terminals/:id", { preHandler: can("sales.edit") }, async (req) => run(req, async (tx, a) => {
+    const id = IdParam.parse(req.params).id;
+    await requirePosTerminal(tx, id, a.warehouseScope);
+    return saveTerminal(tx, a, Terminal.parse(req.body), id);
+  }));
 
 
   app.post("/pos/sessions", { preHandler: can("sales.create") }, async (req, reply) => {
     const body = z.object({ terminalId: z.uuid(), openingCash: Money.default("0") }).parse(req.body);
     return reply.code(201).send(await run(req, (tx, a) => openSession(tx, a, body.terminalId, body.openingCash)));
   });
-  app.get("/pos/sessions/:id", { preHandler: can("sales.view") }, async (req) => run(req, (tx) => getSession(tx, IdParam.parse(req.params).id)));
+  app.get("/pos/sessions/:id", { preHandler: can("sales.view") }, async (req) => run(req, (tx) => getSession(tx, IdParam.parse(req.params).id, requireTenant(req).warehouseScope)));
   app.post("/pos/sessions/:id/close", { preHandler: can("sales.create") }, async (req) => {
     const { countedCash } = z.object({ countedCash: Money }).parse(req.body);
     return run(req, (tx, a) => closeSession(tx, a, IdParam.parse(req.params).id, countedCash));
@@ -102,11 +106,11 @@ export async function posRoutes(app: FastifyInstance, { db }: { db: Db }) {
 
   app.get("/pos/bills", { preHandler: can("sales.view") }, async (req) => {
     const q = z.object({ date: IsoDate.optional(), terminalId: z.uuid().optional(), sessionId: z.uuid().optional() }).parse(req.query);
-    return run(req, (tx) => listBills(tx, q));
+    return run(req, (tx) => listBills(tx, q, undefined, requireTenant(req).warehouseScope));
   });
   app.get("/pos/bills/lookup", { preHandler: can("sales.view") }, async (req) => {
     const { number } = z.object({ number: z.string().trim().min(3).max(16) }).parse(req.query);
-    return run(req, (tx) => billByNumber(tx, number));
+    return run(req, (tx) => billByNumber(tx, number, undefined, requireTenant(req).warehouseScope));
   });
   // Returns and exchanges: goods back against a bill, refunded or given as store credit.
   app.post("/pos/returns", { preHandler: can("sales.create") }, async (req, reply) => {
@@ -114,14 +118,17 @@ export async function posRoutes(app: FastifyInstance, { db }: { db: Db }) {
       billId: z.uuid(), terminalId: z.uuid(), refundMode: z.enum(["cash", "upi", "card", "voucher"]),
       lines: z.array(z.object({ lineId: z.uuid(), qty: Qty, reason: z.enum(RETURN_REASONS), grade: z.enum(RETURN_GRADES), serials: z.array(z.string().trim().min(1).max(40)).max(500).optional() })).min(1).max(300),
     }).parse(req.body);
-    return reply.code(201).send(await run(req, (tx, a) => createPosReturn(tx, a, body)));
+    return reply.code(201).send(await run(req, async (tx, a) => {
+      await requirePosBill(tx, body.billId, a.warehouseScope);
+      return createPosReturn(tx, a, body);
+    }));
   });
   app.get("/pos/returns", { preHandler: can("sales.view") }, async (req) => {
     const q = z.object({ from: IsoDate.optional(), to: IsoDate.optional() }).parse(req.query);
     const today = businessDate();
-    return run(req, (tx) => listReturns(tx, { from: q.from ?? today, to: q.to ?? today }));
+    return run(req, (tx) => listReturns(tx, { from: q.from ?? today, to: q.to ?? today }, undefined, requireTenant(req).warehouseScope));
   });
-  app.get("/pos/bills/:id", { preHandler: can("sales.view") }, async (req) => run(req, (tx) => getBill(tx, IdParam.parse(req.params).id)));
+  app.get("/pos/bills/:id", { preHandler: can("sales.view") }, async (req) => run(req, (tx) => getBill(tx, IdParam.parse(req.params).id, requireTenant(req).warehouseScope)));
   app.post("/pos/bills", { preHandler: can("sales.create") }, async (req, reply) => {
     const body = BillFields.extend({
       terminalId: z.uuid(), lines: z.array(BillLine).min(1).max(300), id: z.uuid().optional(), memoId: z.uuid().optional(), confirmedSchemes: z.array(z.uuid()).max(20).optional(),
@@ -129,7 +136,10 @@ export async function posRoutes(app: FastifyInstance, { db }: { db: Db }) {
     }).parse(req.body);
     // Only someone who may approve sales can let a rate change or an over-limit discount through.
     const canOverride = requireTenant(req).permissions.has("sales.approve");
-    const r = await run(req, (tx, a) => createBill(tx, a, { ...body, canOverride, canChangeRate: requireTenant(req).permissions.has("special.changeSaleRate") }));
+    const r = await run(req, async (tx, a) => {
+      if (body.exchange) await requirePosBill(tx, body.exchange.billId, a.warehouseScope);
+      return createBill(tx, a, { ...body, canOverride, canChangeRate: requireTenant(req).permissions.has("special.changeSaleRate") });
+    });
     // The bill is saved whatever happens here: a failed send shows in the message log and can be retried.
     let autoSent: string | null = null;
     if (!r.replayed) {
@@ -139,7 +149,11 @@ export async function posRoutes(app: FastifyInstance, { db }: { db: Db }) {
   });
   app.post("/pos/bills/:id/send", { preHandler: can("sales.create") }, async (req, reply) => {
     const { phone } = SendTo.parse(req.body ?? {});
-    return reply.code(201).send(await run(req, (tx, a) => sendBill(tx, a, IdParam.parse(req.params).id, env.WEB_ORIGIN, phone)));
+    return reply.code(201).send(await run(req, async (tx, a) => {
+      const id = IdParam.parse(req.params).id;
+      await requirePosBill(tx, id, a.warehouseScope);
+      return sendBill(tx, a, id, env.WEB_ORIGIN, phone);
+    }));
   });
   app.post("/pos/bills/:id/void", { preHandler: can("sales.cancel") }, async (req) => {
     const { reason } = z.object({ reason: z.string().trim().min(3).max(300) }).parse(req.body);
@@ -148,10 +162,10 @@ export async function posRoutes(app: FastifyInstance, { db }: { db: Db }) {
   });
   app.get("/pos/summary", { preHandler: can("sales.view") }, async (req) => {
     const q = z.object({ date: IsoDate, terminalId: z.uuid().optional() }).parse(req.query);
-    return run(req, (tx) => dailySummary(tx, q.date, q.terminalId));
+    return run(req, (tx) => dailySummary(tx, q.date, q.terminalId, undefined, requireTenant(req).warehouseScope));
   });
   // Held bills: parked while the customer keeps choosing, picked up again on any counter.
-  app.get("/pos/held", { preHandler: can("sales.view") }, async (req) => run(req, (tx) => listHeld(tx)));
+  app.get("/pos/held", { preHandler: can("sales.view") }, async (req) => run(req, (tx) => listHeld(tx, requireTenant(req).warehouseScope)));
   app.post("/pos/held", { preHandler: can("sales.create") }, async (req, reply) => {
     const body = z.object({
       terminalId: z.uuid(), label: z.string().trim().max(60).optional(), customerPhone: Phone.optional(), customerName: z.string().trim().max(80).optional(),
@@ -159,7 +173,7 @@ export async function posRoutes(app: FastifyInstance, { db }: { db: Db }) {
     }).parse(req.body);
     return reply.code(201).send(await run(req, (tx, a) => holdBill(tx, a, body)));
   });
-  app.post("/pos/held/:id/resume", { preHandler: can("sales.create") }, async (req) => run(req, (tx) => resumeHeld(tx, IdParam.parse(req.params).id)));
+  app.post("/pos/held/:id/resume", { preHandler: can("sales.create") }, async (req) => run(req, (tx) => resumeHeld(tx, IdParam.parse(req.params).id, requireTenant(req).warehouseScope)));
   app.get("/pos/salesmen", { preHandler: can("sales.view") }, async (req) => run(req, (tx) => counterSalesmen(tx)));
   app.get("/pos/customers/:phone", { preHandler: can("sales.view") }, async (req) => {
     const { phone } = z.object({ phone: Phone }).parse(req.params);

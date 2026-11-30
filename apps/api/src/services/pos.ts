@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, sql, type SQLWrapper } from "drizzle-orm";
 import { tables, type Tx } from "@varchasv/db";
 import {
   businessDate, businessTime,   applySchemes, dec, promoDiscounts, schemesAllowed, loyaltyEarningShare, findState, fiscalYearOf, loyaltyEarned, loyaltyRedeemable, money, posBill, returnCredit, settlePayments, type Dec, type LoyaltyRule, type PosPayment,
@@ -17,7 +17,29 @@ import { addLot, lapsedNotRemoved, reverseBill, settleLapsed, spendPoints } from
 import { branchOfWarehouse, resolvedSchemes } from "./schemes.js";
 import { couponRule, newVoucherCode, recordRedemptions, takeGiftVouchers, undoPromos, usableCard, usableCoupon } from "./vouchers.js";
 
-interface Actor { tenantId: string; userId: string; ip?: string | undefined }
+interface Actor { tenantId: string; userId: string; ip?: string | undefined; warehouseScope?: string[] | null }
+type WarehouseScope = string[] | null | undefined;
+function eligibleTerminals(tx: Tx, terminal: SQLWrapper, scope: WarehouseScope) {
+  if (!scope) return undefined;
+  if (!scope.length) return sql`false`;
+  return inArray(terminal, tx.select({ id: tables.posTerminals.id }).from(tables.posTerminals)
+    .where(inArray(tables.posTerminals.warehouseId, scope)));
+}
+
+export async function requirePosTerminal(tx: Tx, id: string, scope: WarehouseScope) {
+  if (!scope) return;
+  const [row] = await tx.select({ id: tables.posTerminals.id }).from(tables.posTerminals)
+    .where(and(eq(tables.posTerminals.id, id), eligibleTerminals(tx, tables.posTerminals.id, scope)));
+  if (!row) throw notFound();
+}
+
+export async function requirePosBill(tx: Tx, id: string, scope: WarehouseScope) {
+  if (!scope) return;
+  const [row] = await tx.select({ id: tables.posBills.id }).from(tables.posBills)
+    .where(and(eq(tables.posBills.id, id), eligibleTerminals(tx, tables.posBills.terminalId, scope)));
+  if (!row) throw notFound();
+}
+
 type Company = Awaited<ReturnType<typeof resolveCompany>>;
 type Terminal = typeof tables.posTerminals.$inferSelect;
 
@@ -129,6 +151,7 @@ export async function closeSession(tx: Tx, actor: Actor, sessionId: string, coun
   const [s] = await tx.select().from(tables.posSessions).where(eq(tables.posSessions.id, sessionId)).for("update");
   if (!s) throw notFound();
   if (s.status !== "open") throw conflict("session_closed");
+  await requirePosTerminal(tx, s.terminalId, actor.warehouseScope);
   const t = await loadTerminal(tx, s.terminalId);
   const totals = await sessionTotals(tx, sessionId);
   const expected = dec(s.openingCash).plus(totals.cash);
@@ -150,8 +173,8 @@ export async function closeSession(tx: Tx, actor: Actor, sessionId: string, coun
   return row!;
 }
 
-export async function getSession(tx: Tx, id: string) {
-  const [s] = await tx.select().from(tables.posSessions).where(eq(tables.posSessions.id, id));
+export async function getSession(tx: Tx, id: string, scope?: WarehouseScope) {
+  const [s] = await tx.select().from(tables.posSessions).where(and(eq(tables.posSessions.id, id), eligibleTerminals(tx, tables.posSessions.terminalId, scope)));
   if (!s) throw notFound();
   return { ...s, live: s.status === "open" ? await sessionTotals(tx, id) : s.totals };
 }
@@ -204,8 +227,12 @@ function believableTime(iso: string | undefined) {
 export async function createBill(tx: Tx, actor: Actor, input: BillInput) {
   if (input.id) {
     const [again] = await tx.select().from(tables.posBills).where(eq(tables.posBills.id, input.id));
-    if (again) return { bill: again, warnings: [], replayed: true };
+    if (again) {
+      await requirePosTerminal(tx, again.terminalId, actor.warehouseScope);
+      return { bill: again, warnings: [], replayed: true };
+    }
   }
+  await requirePosTerminal(tx, input.terminalId, actor.warehouseScope);
   const t = await loadTerminal(tx, input.terminalId);
   const company = await resolveCompany(tx, t.companyId);
   const settings = await posSettings(tx, company.id);
@@ -428,6 +455,7 @@ export async function createBill(tx: Tx, actor: Actor, input: BillInput) {
 
 /** Voiding a bill (same day, before its shift is closed): reverses the voucher, stock and points. */
 export async function voidBill(tx: Tx, actor: Actor, id: string, reason: string) {
+  await requirePosBill(tx, id, actor.warehouseScope);
   const [b] = await tx.select().from(tables.posBills).where(eq(tables.posBills.id, id)).for("update");
   if (!b) throw notFound();
   if (b.status === "void") throw conflict("already_cancelled");
@@ -452,15 +480,16 @@ export async function voidBill(tx: Tx, actor: Actor, id: string, reason: string)
   await audit(tx, { tenantId: actor.tenantId, userId: actor.userId, action: "cancel", entity: "pos_bill", entityId: id, after: { reason }, ip: actor.ip });
 }
 
-export async function listBills(tx: Tx, q: { date?: string | undefined; terminalId?: string | undefined; sessionId?: string | undefined }, companyId?: string) {
+export async function listBills(tx: Tx, q: { date?: string | undefined; terminalId?: string | undefined; sessionId?: string | undefined }, companyId?: string, scope?: WarehouseScope) {
   const company = await resolveCompany(tx, companyId);
   return tx.select().from(tables.posBills).where(and(
-    eq(tables.posBills.companyId, company.id), q.date ? eq(tables.posBills.date, q.date) : undefined,
+    eligibleTerminals(tx, tables.posBills.terminalId, scope), eq(tables.posBills.companyId, company.id), q.date ? eq(tables.posBills.date, q.date) : undefined,
     q.terminalId ? eq(tables.posBills.terminalId, q.terminalId) : undefined, q.sessionId ? eq(tables.posBills.sessionId, q.sessionId) : undefined,
   )).orderBy(desc(tables.posBills.createdAt)).limit(500);
 }
 
-export async function getBill(tx: Tx, id: string) {
+export async function getBill(tx: Tx, id: string, scope?: WarehouseScope) {
+  await requirePosBill(tx, id, scope);
   const [b] = await tx.select().from(tables.posBills).where(eq(tables.posBills.id, id));
   if (!b) throw notFound();
   const rawLines = await tx.select({ line: tables.posBillLines, uom: tables.uoms.code, mrp: tables.items.mrp, size: tables.items.size, colour: tables.items.color, model: tables.styles.code }).from(tables.posBillLines)
@@ -496,12 +525,12 @@ export async function loyaltyMember(tx: Tx, phone: string, companyId?: string) {
 }
 
 /** A day's sales at the counters: bills, takings by mode, tax by rate and the best sellers. */
-export async function dailySummary(tx: Tx, date: string, terminalId?: string, companyId?: string) {
+export async function dailySummary(tx: Tx, date: string, terminalId?: string, companyId?: string, scope?: WarehouseScope) {
   const company = await resolveCompany(tx, companyId);
-  const bills = await tx.select().from(tables.posBills).where(and(eq(tables.posBills.companyId, company.id), eq(tables.posBills.date, date), terminalId ? eq(tables.posBills.terminalId, terminalId) : undefined));
+  const bills = await tx.select().from(tables.posBills).where(and(eq(tables.posBills.companyId, company.id), eq(tables.posBills.date, date), eligibleTerminals(tx, tables.posBills.terminalId, scope), terminalId ? eq(tables.posBills.terminalId, terminalId) : undefined));
   const paid = bills.filter((b) => b.status === "paid");
   const rets = await tx.select({ mode: tables.posReturns.refundMode, total: tables.posReturns.total }).from(tables.posReturns)
-    .where(and(eq(tables.posReturns.companyId, company.id), eq(tables.posReturns.date, date), terminalId ? eq(tables.posReturns.terminalId, terminalId) : undefined));
+    .where(and(eq(tables.posReturns.companyId, company.id), eq(tables.posReturns.date, date), eligibleTerminals(tx, tables.posReturns.terminalId, scope), terminalId ? eq(tables.posReturns.terminalId, terminalId) : undefined));
   const refunded = (m: string) => rets.filter((r) => r.mode === m).reduce((s, r) => s.plus(r.total), dec(0));
   const byMode = (m: string) => money(paid.reduce((s, b) => s.plus(b.payments.filter((p) => p.mode === m).reduce((t, p) => t.plus(p.amount), dec(0))), dec(0))
     .minus(m === "cash" ? paid.reduce((s, b) => s.plus(b.change), dec(0)) : 0).minus(refunded(m)));
@@ -552,6 +581,7 @@ export async function createPosReturn(tx: Tx, actor: Actor, input: ReturnInput) 
   const [bill] = await tx.select().from(tables.posBills).where(eq(tables.posBills.id, input.billId)).for("update");
   if (!bill) throw notFound();
   if (bill.status !== "paid") throw conflict("bill_void");
+  await requirePosTerminal(tx, input.terminalId, actor.warehouseScope);
   const t = await loadTerminal(tx, input.terminalId);
   if (t.companyId !== bill.companyId) throw badRequest("unknown_terminal");
   if (t.deviceId) throw badRequest("online_only");
@@ -635,19 +665,19 @@ export async function createPosReturn(tx: Tx, actor: Actor, input: ReturnInput) 
 }
 
 /** A bill by its printed number, with how much of each line can still come back. */
-export async function billByNumber(tx: Tx, number: string, companyId?: string) {
+export async function billByNumber(tx: Tx, number: string, companyId?: string, scope?: WarehouseScope) {
   const company = await resolveCompany(tx, companyId);
   const [b] = await tx.select({ id: tables.posBills.id }).from(tables.posBills).where(and(eq(tables.posBills.companyId, company.id), sql`upper(${tables.posBills.number}) = ${number.trim().toUpperCase()}`));
   if (!b) throw notFound();
-  return getBill(tx, b.id);
+  return getBill(tx, b.id, scope);
 }
 
 /** Returns over a period, with counts by reason and condition. */
-export async function listReturns(tx: Tx, q: { from: string; to: string }, companyId?: string) {
+export async function listReturns(tx: Tx, q: { from: string; to: string }, companyId?: string, scope?: WarehouseScope) {
   const company = await resolveCompany(tx, companyId);
   const rows = await tx.select({ r: tables.posReturns, bill: tables.posBills.number }).from(tables.posReturns)
     .innerJoin(tables.posBills, eq(tables.posBills.id, tables.posReturns.billId))
-    .where(and(eq(tables.posReturns.companyId, company.id), gte(tables.posReturns.date, q.from), sql`${tables.posReturns.date} <= ${q.to}::date`))
+    .where(and(eligibleTerminals(tx, tables.posReturns.terminalId, scope), eq(tables.posReturns.companyId, company.id), gte(tables.posReturns.date, q.from), sql`${tables.posReturns.date} <= ${q.to}::date`))
     .orderBy(desc(tables.posReturns.createdAt));
   const tally = (k: "reason" | "grade") => {
     const m = new Map<string, { qty: Dec; value: Dec }>();
@@ -673,6 +703,7 @@ export interface HeldInput {
 
 /** Parks a bill while the customer keeps choosing; any counter of the business can pick it up. */
 export async function holdBill(tx: Tx, actor: Actor, input: HeldInput) {
+  await requirePosTerminal(tx, input.terminalId, actor.warehouseScope);
   const t = await loadTerminal(tx, input.terminalId);
   if (!input.lines.length) throw badRequest("no_lines");
   const its = await tx.select({ id: tables.items.id, companyId: tables.items.companyId }).from(tables.items).where(inArray(tables.items.id, [...new Set(input.lines.map((l) => l.itemId))]));
@@ -685,19 +716,20 @@ export async function holdBill(tx: Tx, actor: Actor, input: HeldInput) {
   return row!;
 }
 
-export async function listHeld(tx: Tx) {
+export async function listHeld(tx: Tx, scope?: WarehouseScope) {
   const company = await resolveCompany(tx);
   const rows = await tx.select({ h: tables.posHeldBills, code: tables.posTerminals.code }).from(tables.posHeldBills)
     .innerJoin(tables.posTerminals, eq(tables.posTerminals.id, tables.posHeldBills.terminalId))
-    .where(eq(tables.posHeldBills.companyId, company.id)).orderBy(asc(tables.posHeldBills.createdAt));
+    .where(and(eq(tables.posHeldBills.companyId, company.id), eligibleTerminals(tx, tables.posHeldBills.terminalId, scope))).orderBy(asc(tables.posHeldBills.createdAt));
   return rows.map(({ h, code }) => ({ ...h, terminal: code, pieces: h.lines.reduce((n, l) => n + Number(l.qty), 0) }));
 }
 
 /** Takes a held bill back to the counter (it is removed from the held list). */
-export async function resumeHeld(tx: Tx, id: string) {
+export async function resumeHeld(tx: Tx, id: string, scope?: WarehouseScope) {
   const company = await resolveCompany(tx);
   const [h] = await tx.select().from(tables.posHeldBills).where(eq(tables.posHeldBills.id, id)).for("update");
   if (!h || h.companyId !== company.id) throw notFound("held_bill_gone");
+  await requirePosTerminal(tx, h.terminalId, scope);
   await tx.delete(tables.posHeldBills).where(eq(tables.posHeldBills.id, id));
   return h;
 }

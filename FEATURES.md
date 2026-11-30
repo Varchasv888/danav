@@ -22,3 +22,7 @@
 
 - Windows service or per-machine data deployment for a host expected to serve terminals while logged out. Approve this separately after verifying that a signed-in host and per-user maintenance tasks cannot meet the site requirements.
 - Off-machine backup destinations, centralized fleet administration, and automatic discovery of LAN hosts.
+
+## Implementation status
+
+The Windows branch includes the shell, runtime supervision, optional LAN config, Settings controls, startup opt-in, diagnostics summary export and isolated backup restore path in source. Separate Database stop/start permissions, UI-managed firewall rules, update delivery, installer-time backups and interactive data deletion remain open. See [STATUS.md](STATUS.md) for verification by feature.

@@ -143,9 +143,16 @@ try {
         Verify-Authenticode $binary.FullName -AllowPublisherArchiveOnly
     }
     Copy-Tree (Join-Path $pgSource 'share') (Join-Path $pgRuntime 'share')
-    $pgLicenses = @(Get-ChildItem -LiteralPath $pgSource -File | Where-Object { $_.Name -match 'license|copyright|notice' })
+    $pgLicenses = @(Get-ChildItem -LiteralPath $pgSource -File -Recurse | Where-Object { $_.Name -match 'license|copyright|legalnotice|copying' -and $_.Extension -notin '.exe','.dll' })
     if (!$pgLicenses.Count) { throw 'The archived PostgreSQL licensing notices were not found.' }
-    $pgLicenses | Copy-Item -Destination $pgRuntime -Force
+    $licenseFolder = Join-Path $pgRuntime 'notices'
+    [void](New-Item -ItemType Directory -Force -Path $licenseFolder)
+    foreach ($entry in $pgLicenses) {
+        $relative = [IO.Path]::GetRelativePath($pgSource, $entry.FullName)
+        $notice = Join-Path $licenseFolder $relative
+        [void](New-Item -ItemType Directory -Force -Path (Split-Path -Parent $notice))
+        Copy-Item -LiteralPath $entry.FullName -Destination $notice -Force
+    }
     Copy-Item -LiteralPath @((Join-Path $nodeSource 'node.exe'), (Join-Path $nodeSource 'LICENSE')) -Destination $nodeRuntime -Force
     Run-Step 'Check bundled PostgreSQL and VC runtime' (Join-Path $pgBin 'postgres.exe') @('--version')
     Copy-Item -Path (Join-Path $desktop 'runtime/*') -Destination $runtime -Force

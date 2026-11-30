@@ -119,7 +119,10 @@ export async function inventoryRoutes(app: FastifyInstance, { db }: { db: Db }) 
       const positions = await stockPositions(tx, company, "9999-12-31");
       const units = await itemUnitsFor(tx, rows.map((r) => r.item.id));
       const stock = new Map<string, number>();
-      for (const p of positions) stock.set(p.itemId, (stock.get(p.itemId) ?? 0) + Number(p.qty));
+      const allowed = auth.warehouseScope && new Set(auth.warehouseScope);
+      for (const p of positions) {
+        if (!allowed || allowed.has(p.warehouseId)) stock.set(p.itemId, (stock.get(p.itemId) ?? 0) + Number(p.qty));
+      }
       const aliasRows = await tx.select({ itemId: tables.itemBarcodes.itemId, code: tables.itemBarcodes.code }).from(tables.itemBarcodes).where(eq(tables.itemBarcodes.companyId, company.id));
       const aliases = new Map<string, string[]>();
       for (const a of aliasRows) aliases.set(a.itemId, [...(aliases.get(a.itemId) ?? []), a.code]);

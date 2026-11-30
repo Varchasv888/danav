@@ -17,6 +17,7 @@ const cluster = path.join(data, "postgres");
 const backups = path.join(data, "backups");
 const logs = path.join(data, "logs");
 const pg = (command) => path.join(root, "postgres", "bin", command + ".exe");
+const shellExe = process.env.MANAV_SHELL_EXE;
 const windows = process.env.SystemRoot ?? "C:\\Windows";
 const node = process.execPath;
 const appRole = "varchasv_app";
@@ -59,11 +60,11 @@ function run(command, args, { input, env = {}, timeout = 60000 } = {}) {
   });
 }
 
-function newPort() {
+function newPort(preferred = 0) {
   return new Promise((resolve, reject) => {
     const server = createPortProbe();
     server.once("error", reject);
-    server.listen(0, "127.0.0.1", () => {
+    server.listen(preferred, "127.0.0.1", () => {
       const { port } = server.address();
       server.close((error) => error ? reject(error) : resolve(port));
     });
@@ -267,8 +268,14 @@ async function stopApps() {
   await stopChild(api, true);
 }
 
+const startupKey = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+const registry = path.join(windows, "System32", "reg.exe");
+async function startOnLogin() {
+  return run(registry, ["query", startupKey, "/v", "Manav"]).then(() => true, () => false);
+}
+
 async function status() {
-  return { stage, data, pgPort: dbPort, databaseVersion: "17", version: "0.1.0",
+  return { stage, data, autoStart: await startOnLogin(), pgPort: dbPort, databaseVersion: "17", version: "0.1.0",
     backupSchedule, lastBackup, lanOrigin: lanSettings?.origin.origin ?? null, backups: (await readdir(backups))
       .filter((name) => name.endsWith(".dump.json")).map((name) => name.slice(0, -5)).sort().reverse() };
 }
@@ -316,6 +323,12 @@ async function startControl() {
             await atomic(path.join(data, "backup-enabled.txt"), String(args.enabled));
             backupSchedule = args.enabled;
             return await status();
+          case "/autostart":
+            if (typeof args.enabled !== "boolean" || !shellExe || !path.isAbsolute(shellExe) ||
+                path.basename(shellExe).toLowerCase() !== "manav.exe") throw new Error("The installed Manav shell is required.");
+            if (args.enabled) await run(registry, ["add", startupKey, "/v", "Manav", "/t", "REG_SZ", "/d", '"' + shellExe + '"', "/f"]);
+            else if (await startOnLogin()) await run(registry, ["delete", startupKey, "/v", "Manav", "/f"]);
+            return await status();
           case "/test": return { connected: await sql("SELECT 1;") === "1" };
           case "/restart":
             // Keep Next available while restarting the backend. The request must finish before
@@ -324,6 +337,7 @@ async function startControl() {
             await stopDatabase();
             await startDatabase();
             await startApi();
+            await publishRuntime();
             return { restarting: true };
           default: throw new Error("Unknown Manav operation.");
         }
@@ -356,6 +370,10 @@ process.stdin.resume();
 process.on("SIGTERM", requestStop);
 process.on("SIGINT", requestStop);
 
+async function publishRuntime() {
+  await atomic(manifest, JSON.stringify({ url: local(webPort), webPid: web.pid, apiPid: api.pid }));
+}
+
 async function main() {
   await Promise.all([mkdir(logs, { recursive: true }), mkdir(backups, { recursive: true })]);
   const logFile = path.join(logs, "supervisor.log");
@@ -369,9 +387,14 @@ async function main() {
   backupSchedule = await readFile(path.join(data, "backup-enabled.txt"), "utf8").catch(() => "true") !== "false";
   const previousBackup = (await readdir(backups)).filter((name) => name.endsWith(".dump.json")).sort().at(-1);
   if (previousBackup) lastBackup = JSON.parse(await readFile(path.join(backups, previousBackup), "utf8"));
-  const ports = new Set();
+  const portFile = path.join(data, "web-port.txt");
+  const existingPort = Number(await readFile(portFile, "utf8").catch(() => ""));
+  const preferredPort = Number.isInteger(existingPort) && existingPort > 1023 && existingPort <= 65535 ? existingPort : 0;
+  webPort = await newPort(preferredPort).catch(() => newPort());
+  await atomic(portFile, String(webPort));
+  const ports = new Set([webPort]);
   while (ports.size < 3) ports.add(await newPort());
-  [dbPort, apiPort, webPort] = ports;
+  [, dbPort, apiPort] = ports;
   await startDatabase();
   if (stopping) return;
   await migrate();
@@ -381,7 +404,7 @@ async function main() {
   lan = await startLan(lanSettings, webPort);
   stage = "ready";
   const url = local(webPort) + (setup ? "/signup#setup=" + setupKey : "/login");
-  await atomic(manifest, JSON.stringify({ url: local(webPort), webPid: web.pid, apiPid: api.pid }));
+  await publishRuntime();
   tell({ url });
   let consecutive = 0;
   let lastFailure = 0;
@@ -400,6 +423,7 @@ async function main() {
       await stopApps();
       if (await sql("select 1;").catch(() => "") !== "1") await startDatabase();
       await startApps();
+      await publishRuntime();
     }
     const today = new Date().toLocaleDateString("en-CA");
     const saved = await readFile(path.join(data, "nightly-date.txt"), "utf8").catch(() => "");
