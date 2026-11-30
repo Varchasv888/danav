@@ -1,6 +1,6 @@
 #Requires -Version 7.2
 [CmdletBinding()]
-param([switch] $SkipScreenshots)
+param([switch] $SkipScreenshots, [switch] $VerifyInstalledPackages)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 Set-StrictMode -Version Latest
@@ -102,6 +102,8 @@ try {
 
     $env:NEXT_TELEMETRY_DISABLED = '1'
     Run-Step 'npm dependency install' $npm @('ci','--include=dev','--fetch-retries=0')
+    Run-Step 'POS allocation invariants' $node @('--test','scripts/test-pos-allocation.mjs')
+    Run-Step 'Domain tests' $npm @('run','test','-w','@varchasv/domain')
     Run-Step 'Domain compile' $npm @('run','build','-w','@varchasv/domain')
     Run-Step 'Database compile' $npm @('run','build','-w','@varchasv/db')
     Run-Step 'API typecheck' $npm @('run','typecheck','-w','@varchasv/api')
@@ -190,8 +192,15 @@ try {
         $env:PLAYWRIGHT_CORE_PATH = Join-Path $browserTools 'node_modules/playwright-core'
         $env:MANAV_CANDIDATE_REVISION = (& $git rev-parse HEAD)
     }
-    $env:MANAV_SHELL_EXE = Join-Path $env:CARGO_TARGET_DIR 'x86_64-pc-windows-msvc/release/manav.exe'
-    Run-Step 'Packaged standalone runtime smoke test' $node @('scripts/smoke-manav.mjs', $runtime, $results, $(if($SkipScreenshots){'skip-screenshots'}else{'capture'}))
+    if ($VerifyInstalledPackages) {
+        $test = Join-Path $PSScriptRoot 'test-manav-installers.ps1'
+        $arguments = @('-NoProfile','-File',$test,'-DistDirectory',(Join-Path $root 'dist'),'-ResultsDirectory',$results,'-Node',$node)
+        if ($SkipScreenshots) { $arguments += '-SkipScreenshots' }
+        Run-Step 'Installed x64 and x86 package tests' (Join-Path $PSHOME 'pwsh.exe') $arguments
+    } else {
+        $env:MANAV_SHELL_EXE = Join-Path $env:CARGO_TARGET_DIR 'x86_64-pc-windows-msvc/release/manav.exe'
+        Run-Step 'Staged standalone runtime smoke test' $node @('scripts/smoke-manav.mjs', $runtime, $results, $(if($SkipScreenshots){'skip-screenshots'}else{'capture'}))
+    }
     if (!$SkipScreenshots) {
         $step = 'original baseline capture'
         $baseline = (& $git log --all '--grep=^Import archive snapshot 15bc6284155364ec004788910cf4d057ea24d4a4$' --format=%H | Select-Object -Last 1)
@@ -204,7 +213,8 @@ try {
     }
     Get-ChildItem -LiteralPath (Join-Path $root 'dist') -Filter '*.exe' | Get-FileHash |
         Select-Object Path,Hash | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $results 'sha256.json')
-    'Built both setup executables and passed bundled runtime smoke. Installer UI, Windows shutdown and target hardware budgets require manual acceptance.' | Set-Content -LiteralPath $summary
+    $verification = if ($VerifyInstalledPackages) { 'installed package tests' } else { 'staged runtime smoke' }
+    "Built both setup executables and passed $verification. Installer UI, Windows shutdown and target hardware budgets require manual acceptance." | Set-Content -LiteralPath $summary
     Get-Content -LiteralPath $summary
 } catch {
     $message = "$step failed. $($_.Exception.Message)"

@@ -16,6 +16,7 @@ export * from "./gstfiling.js";
 export * from "./payroll.js";
 export * from "./bom.js";
 export * from "./pos.js";
+export * from "./tax-free-pos.js";
 export * from "./depreciation.js";
 export * from "./bank.js";
 export * from "./schedule.js";

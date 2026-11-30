@@ -1,4 +1,5 @@
-import { serverApi, type Me } from "@/lib/server-api";
+import type { Me } from "@/lib/server-api";
+import { manavHeaders, serverApiUrl } from "@/lib/server-api-url";
 
 const supported = new Set(["backup", "restore", "schedule", "test", "restart", "diagnostics", "autostart"]);
 
@@ -11,8 +12,17 @@ async function route(request: Request) {
       (request.method === "POST" && request.headers.get("origin") !== local)) {
     return Response.json({ error: "Open database administration on the host PC." }, { status: 403 });
   }
-  const me = await serverApi<Me>("/auth/me");
-  if (!me.tenantId || !["owner", "admin"].includes(me.role ?? "")) {
+  const cookie = request.headers.get("cookie");
+  if (!cookie) return Response.json({ error: "Sign in required." }, { status: 401 });
+  const identity = await fetch(serverApiUrl + "/auth/me", {
+    headers: { ...manavHeaders(), cookie }, cache: "no-store", signal: AbortSignal.timeout(5000),
+  }).catch(() => null);
+  if (!identity || identity.status >= 500) {
+    return Response.json({ error: "Local service status is unavailable." }, { status: 503 });
+  }
+  if (identity.status === 401) return Response.json({ error: "Sign in required." }, { status: 401 });
+  const me = identity.ok ? (await identity.json() as Me) : null;
+  if (!me?.tenantId || !["owner", "admin"].includes(me.role ?? "")) {
     return Response.json({ error: "Administrator access required." }, { status: 403 });
   }
   const action = request.method === "GET" ? "status" : new URL(request.url).searchParams.get("action");
@@ -22,7 +32,8 @@ async function route(request: Request) {
   const result = await fetch(endpoint + "/" + action, {
     method: request.method, body, headers: { "x-manav-control": key, "content-type": "application/json" },
     cache: "no-store",
-  });
+  }).catch(() => null);
+  if (!result) return Response.json({ error: "Local control service is unavailable." }, { status: 503 });
   const headers = new Headers({ "cache-control": "no-store" });
   for (const name of ["content-type", "content-disposition"]) {
     const value = result.headers.get(name);

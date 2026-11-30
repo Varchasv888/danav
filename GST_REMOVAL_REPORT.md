@@ -51,3 +51,9 @@ For post-cutover **new bills**, target `subtotal − discounts + rounding` in th
 5. Run old engine with GST values zeroed against the new calculator for quantity, line and invoice discounts, repeated rounding boundaries, negative rounding, returns, exchanges, split payments, journals and inventory. Verify explicitly inclusive-price cases, tax-free preview/output, and cross-client decimal parity. Retain historic tax vectors as migration evidence. Replace affected runtime tests with tax-free billing, accounting, payroll, book depreciation and migration coverage.
 
 Implementation details and safety gates are in [Tax cutover rehearsal](packages/db/manav-tax-rehearsal/README.md). The current active release path still includes tax behavior and must not be represented as tax-free.
+
+## Tax-free POS continuation
+
+The shared domain now has a tax-free POS sale and return calculation for prices already converted to their pre-GST basis. Its discount allocator uses exact paise and has been verified locally. The new calculations have not been switched into the active API, Flutter or checkout paths.
+
+The Windows runtime smoke now restores a separate synthetic clone from its own backup, validates the selected rate conversion twice, and reverts the result. The guarded SQL stays outside automatic production migrations. The smoke remains blocked locally by the missing packaged runtime. Before integrating new returns, retain original posted price and tax semantics and check repeated partial-return limits against the persisted refund ledger.

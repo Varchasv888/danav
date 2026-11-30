@@ -24,12 +24,18 @@ jobs:
         run: rustup target add x86_64-pc-windows-msvc i686-pc-windows-msvc
       - name: Build and verify
         shell: pwsh
-        run: ./scripts/build-windows.ps1
-      - uses: actions/upload-artifact@v4
+        run: ./scripts/build-windows.ps1 -VerifyInstalledPackages
+      - name: Upload verified setup executables
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: Manav-Windows-Installers
+          path: dist/*.exe
+          if-no-files-found: error
+      - name: Upload build and test results
+        uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Manav-Windows
-          path: |
-            dist/*.exe
-            dist/results/**
+          name: Manav-Windows-Results
+          path: dist/results/**
           if-no-files-found: warn

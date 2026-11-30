@@ -26,3 +26,5 @@
 ## Implementation status
 
 The Windows branch includes the shell, runtime supervision, optional LAN config, Settings controls, startup opt-in, diagnostics summary export and isolated backup restore path in source. Separate Database stop/start permissions, UI-managed firewall rules, update delivery, installer-time backups and interactive data deletion remain open. See [STATUS.md](STATUS.md) for verification by feature.
+
+The Windows CI path now installs and uninstalls both packages under a disposable profile, verifies each installed shell architecture, and checks that x86 excludes local service binaries. It exercises x64 from the installed payload before publishing verified installers. The CI path remains unrun.

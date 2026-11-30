@@ -24,4 +24,4 @@ Nightly and manual custom-format backups have a saved SHA-256 and retention. The
 
 The active ERP still uses its original tax-bearing data model. M2 added shared tax-neutral arithmetic and a guarded reversible rehearsal for catalogue prices. See the [tax scope](GST_REMOVAL_REPORT.md) for the remaining migration and Flutter contract work. Before optimizing or choosing static export, measure the full process tree and key POS interactions on the target machine.
 
-The [build command](README.md) assembles both editions from pinned vendor archives, generates NSIS packages, and runs a disposable smoke and capture flow. [STATUS.md](STATUS.md) records verification and release gaps.
+The [build command](README.md) assembles both editions from pinned vendor archives, generates NSIS packages, and runs a disposable smoke and capture flow. Windows CI exercises the installed packages and gates installer artifact publication on a successful run. [STATUS.md](STATUS.md) records verification and release gaps.
