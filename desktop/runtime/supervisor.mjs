@@ -34,6 +34,7 @@ let lan, lanSettings;
 let secrets, dbPort, apiPort, webPort, control, api, web, logStream;
 let stopping = false, databaseStarted = false, pgStartedOnce = false, task, stage = "starting";
 let lastBackup = null;
+let lastNightlyAttempt = "";
 let backupSchedule = true;
 
 const exists = (file) => access(file).then(() => true, () => false);
@@ -72,9 +73,23 @@ function newPort(preferred = 0) {
 }
 
 async function dpapi(mode, input) {
-  const exe = path.join(windows, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
-  return Buffer.from(await run(exe, ["-NoProfile", "-NonInteractive", "-File",
-    path.join(root, "dpapi.ps1"), mode], { input: input.toString("base64") }), "base64");
+  if (!shellExe || !path.isAbsolute(shellExe)) throw new Error("The native Manav DPAPI helper is unavailable.");
+  return new Promise((resolve, reject) => {
+    const child = spawn(shellExe, ["--dpapi", mode], {
+      windowsHide: true, env: envBase, stdio: ["pipe", "pipe", "ignore"],
+    });
+    const parts = [];
+    const timer = setTimeout(() => child.kill(), 15000);
+    child.stdout.on("data", (part) => parts.push(part));
+    child.stdin.on("error", () => {});
+    child.once("error", reject);
+    child.once("close", (code) => {
+      clearTimeout(timer);
+      if (code === 0) resolve(Buffer.concat(parts));
+      else reject(new Error("Windows DPAPI operation failed."));
+    });
+    child.stdin.end(input);
+  });
 }
 
 async function loadSecrets() {
@@ -406,6 +421,7 @@ async function main() {
   const url = local(webPort) + (setup ? "/signup#setup=" + setupKey : "/login");
   await publishRuntime();
   tell({ url });
+  lastNightlyAttempt = await readFile(path.join(data, "nightly-date.txt"), "utf8").catch(() => "");
   let consecutive = 0;
   let lastFailure = 0;
   while (!stopping) {
@@ -425,13 +441,17 @@ async function main() {
       await startApps();
       await publishRuntime();
     }
-    const today = new Date().toLocaleDateString("en-CA");
-    const saved = await readFile(path.join(data, "nightly-date.txt"), "utf8").catch(() => "");
-    if (backupSchedule && saved !== today) {
-      const stamp = path.join(data, "nightly-date.txt");
-      // Attempt once per local day. A failed run stays visible in the runtime log.
-      await atomic(stamp, today);
-      void exclusive(() => backup("nightly")).catch((error) => note(error.message));
+    const localNow = new Date();
+    const scheduled = new Date(localNow);
+    scheduled.setHours(2, 0, 0, 0);
+    if (localNow < scheduled) scheduled.setDate(scheduled.getDate() - 1);
+    const dueDate = scheduled.toLocaleDateString("en-CA");
+    if (backupSchedule && lastNightlyAttempt !== dueDate) {
+      lastNightlyAttempt = dueDate;
+      void exclusive(async () => {
+        await backup("nightly");
+        await atomic(path.join(data, "nightly-date.txt"), dueDate);
+      }).catch((error) => note(error.message));
     }
   }
 }

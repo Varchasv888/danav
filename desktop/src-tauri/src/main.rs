@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod dpapi;
+
 use serde::Serialize;
 use std::{
     fs,
@@ -166,6 +168,16 @@ fn stop_runtime(desktop: &Desktop) {
 }
 
 fn main() {
+    let args: Vec<_> = std::env::args().collect();
+    if args.len() == 3 && args[1] == "--dpapi" {
+        let result = match args[2].as_str() {
+            "Protect" => dpapi::pipe(true),
+            "Unprotect" => dpapi::pipe(false),
+            _ => Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "invalid DPAPI mode")),
+        };
+        if result.is_err() { std::process::exit(1); }
+        return;
+    }
     let application = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(window) = app.get_webview_window("main") {

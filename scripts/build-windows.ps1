@@ -190,6 +190,7 @@ try {
         $env:PLAYWRIGHT_CORE_PATH = Join-Path $browserTools 'node_modules/playwright-core'
         $env:MANAV_CANDIDATE_REVISION = (& $git rev-parse HEAD)
     }
+    $env:MANAV_SHELL_EXE = Join-Path $env:CARGO_TARGET_DIR 'x86_64-pc-windows-msvc/release/manav.exe'
     Run-Step 'Packaged standalone runtime smoke test' $node @('scripts/smoke-manav.mjs', $runtime, $results, $(if($SkipScreenshots){'skip-screenshots'}else{'capture'}))
     if (!$SkipScreenshots) {
         $step = 'original baseline capture'
