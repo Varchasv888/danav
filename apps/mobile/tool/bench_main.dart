@@ -107,7 +107,7 @@ Future<void> main() async {
   );
   runApp(
     MaterialApp(
-      title: 'Varchasv benchmark',
+      title: 'Manav benchmark',
       theme: appTheme(),
       debugShowCheckedModeBanner: false,
       home: HomeShell(

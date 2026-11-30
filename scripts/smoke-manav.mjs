@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import readline from "node:readline";
+
+const [, , runtimePath, resultsPath, mode] = process.argv;
+const runtime = path.resolve(runtimePath);
+const results = path.resolve(resultsPath);
+const fixture = await mkdtemp(path.join(tmpdir(), "manav-runtime-smoke-"));
+const email = "tester-" + randomBytes(6).toString("hex") + "@example.test";
+const password = randomBytes(30).toString("hex");
+const report = [];
+await mkdir(results, { recursive: true });
+
+function command(exe, args, env) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(exe, args, { env: { ...process.env, ...env }, windowsHide: true, stdio: "inherit" });
+    child.once("error", reject);
+    child.once("exit", (code) => code === 0 ? resolve() : reject(new Error("Child exited " + code + " (" + args[0] + ").")));
+  });
+}
+
+const processHandle = spawn(path.join(runtime, "node", "node.exe"), [path.join(runtime, "supervisor.mjs"), fixture],
+  { windowsHide: true, stdio: ["pipe", "pipe", "ignore"] });
+const closed = new Promise((resolve) => processHandle.once("close", resolve));
+const lines = readline.createInterface({ input: processHandle.stdout });
+
+async function startup() {
+  const deadline = setTimeout(() => processHandle.kill(), 180000);
+  try {
+    for await (const line of lines) {
+      const value = JSON.parse(line);
+      if (value.error) throw new Error(value.error);
+      if (value.url) return new URL(value.url);
+    }
+    throw new Error("Standalone runtime exited before readiness.");
+  } finally { clearTimeout(deadline); }
+}
+
+try {
+  const start = await startup();
+  const origin = start.origin;
+  assert.equal(start.pathname, "/signup");
+  const key = new URLSearchParams(start.hash.slice(1)).get("setup");
+  assert.ok(key, "Native bootstrap should supply an ephemeral setup token.");
+  assert.equal((await fetch(origin + "/manav-health")).headers.get("x-manav-service"), "1");
+  report.push("Supervisor, PostgreSQL, migrations and both sidecars became ready.");
+  const unauthenticated = await fetch(origin + "/api/auth/me");
+  assert.equal(unauthenticated.status, 401);
+  const blockedSetup = await fetch(origin + "/api/auth/signup", {
+    method: "POST", headers: { "content-type": "application/json", origin }, body: "{}",
+  });
+  assert.equal(blockedSetup.status, 403);
+  await command(process.execPath, ["--import", "tsx", "apps/api/scripts/seed-demo.ts",
+    "--url", origin + "/api", "--email", email, "--business", "Manav Disposable Baseline"],
+    { MANAV_SMOKE_SETUP_KEY: key, DEV_DEMO_PASSWORD: password });
+  const login = await fetch(origin + "/api/auth/local-login", {
+    method: "POST", headers: { "content-type": "application/json", origin }, body: JSON.stringify({ email, password }),
+  });
+  assert.equal(login.status, 200);
+  const cookie = login.headers.getSetCookie()[0].split(";")[0];
+  const me = await fetch(origin + "/api/auth/me", { headers: { cookie } });
+  assert.equal(me.status, 200);
+  assert.equal((await me.json()).role, "owner");
+  report.push("First business and owner creation, restricted setup and database-account login passed.");
+
+  async function admin(action, payload = {}) {
+    const response = await fetch(origin + "/api/desktop-control?action=" + action, {
+      method: "POST", headers: { "content-type": "application/json", cookie, origin }, body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(120000),
+    });
+    assert.equal(response.status, 200, "Admin action failed: " + action);
+    return response;
+  }
+  const backup = await (await admin("backup")).json();
+  assert.match(backup.sha256, /^[a-f0-9]{64}$/);
+  const restore = await (await admin("restore", { file: backup.file })).json();
+  assert.match(restore.restoredDatabase, /^manav_restore_[a-f0-9]+$/);
+  const archive = Buffer.from(await (await admin("diagnostics")).arrayBuffer());
+  assert.equal(archive.readUInt32LE(), 0x04034b50);
+  report.push("Manual dump, SHA-256 and isolated restore rehearsal passed.");
+  if (mode === "capture") {
+    await command(process.execPath, ["tools/windows-validation/capture-web-baseline.cjs"], {
+      BASELINE_URL: origin, BASELINE_LOGIN: email, BASELINE_PASSWORD: password,
+      BASELINE_FIXTURE_CONFIRMED: "yes", BASELINE_OUTPUT: path.join(results, "candidate"),
+      BASELINE_REVISION: process.env.MANAV_CANDIDATE_REVISION ?? "candidate",
+    });
+    report.push("Candidate Chromium screenshots captured.");
+  }
+} catch (error) {
+  report.push("FAILED: " + error.message);
+  throw error;
+} finally {
+  processHandle.stdin.end("stop\n");
+  const force = setTimeout(() => processHandle.kill(), 45000);
+  await closed;
+  clearTimeout(force);
+  await writeFile(path.join(results, "smoke.txt"), report.join("\n") + "\n");
+}

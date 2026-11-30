@@ -4,7 +4,7 @@ import { ReceiptView, type Receipt } from "@/components/pos/ReceiptView";
 import { TaxDocument, type PrintData } from "@/components/print/TaxDocument";
 import { PrintButton } from "@/components/sales/PrintButton";
 
-import { serverApiUrl as API_URL } from "@/lib/server-api-url";
+import { serverApiUrl as API_URL, manavHeaders } from "@/lib/server-api-url";
 
 interface Statement {
   asOf: string; company: { name: string; gstin: string | null; address: { line1?: string; line2?: string; city?: string; pincode?: string } | null };
@@ -15,7 +15,7 @@ type Shared = { kind: "pos_bill"; bill: Receipt } | ({ kind: "invoice" } & Print
 
 async function load(token: string): Promise<Shared | null> {
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
-  const res = await fetch(`${API_URL}/public/documents/${token}`, { cache: "no-store" });
+  const res = await fetch(`${API_URL}/public/documents/${token}`, { cache: "no-store", headers: manavHeaders() });
   return res.ok ? ((await res.json()) as Shared) : null;
 }
 

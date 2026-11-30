@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import { and, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
@@ -14,7 +14,6 @@ import type { Mailer } from "../lib/mailer.js";
 import { SESSION_COOKIE, createSession, hashToken } from "../lib/session.js";
 import { requireTenant } from "../plugins/auth.js";
 import { signup } from "../services/onboarding.js";
-import { matchLocalCredentials, isMasterOnline, setSessionLocalRole } from "../lib/local-auth.js";
 
 const Locale = z.string().refine((l) => READY_LOCALES.includes(l), "unsupported_locale");
 
@@ -48,10 +47,17 @@ export async function authRoutes(app: FastifyInstance, { db, mailer }: { db: Db;
     reply.setCookie(SESSION_COOKIE, token, { path: "/", httpOnly: true, sameSite: "lax", secure: secureCookies, expires });
 
   app.post("/auth/signup", { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } }, async (req, reply) => {
+    const setupKey = process.env.MANAV_DESKTOP_SETUP_KEY;
+    if (setupKey) {
+      const submitted = (req.body as { desktopSetupKey?: unknown } | null)?.desktopSetupKey;
+      const expected = Buffer.from(setupKey);
+      if (typeof submitted !== "string" || Buffer.byteLength(submitted) !== expected.length ||
+          !timingSafeEqual(Buffer.from(submitted), expected)) throw forbidden("desktop_setup_required");
+    }
     const body = SignupBody.parse(req.body);
     let result;
     try {
-      result = await signup(db, body);
+      result = await signup(db, body, Boolean(setupKey));
     } catch (e) {
       if (e instanceof HttpError) throw e;
       if ((e as { cause?: { code?: string } }).cause?.code === "23505" || (e as { code?: string }).code === "23505") throw conflict("email_taken");
@@ -92,65 +98,17 @@ export async function authRoutes(app: FastifyInstance, { db, mailer }: { db: Db;
     return { ok: true };
   });
 
-  /**
-   * Local two-user login (master / staff).
-   * Staff can only sign in while at least one master session is active in the database.
-   * Credentials are checked in lib/local-auth.ts; a matching users row is created on first login
-   * because sessions.user_id has a foreign key to users.id.
-   */
+  // The legacy route accepts a real database account and keeps its response shape.
   app.post("/auth/local-login", { config: { rateLimit: { max: 10, timeWindow: "5 minutes" } } }, async (req, reply) => {
-    const { email, password } = z.object({ email: z.string(), password: z.string() }).parse(req.body);
-    const user = matchLocalCredentials(email, password);
-    if (!user) throw new HttpError(401, "invalid_credentials");
-
-    // Staff can only sign in while at least one master session is active in the DB.
-    if (user.role === "staff" && !(await isMasterOnline(db))) {
-      throw new HttpError(401, "staff_requires_master_online");
-    }
-
-    // sessions.user_id is a uuid with a foreign key to users.id, so a session needs a real users row.
-    // Find the row for this local account, or create it on first use.
-    const findLocalUser = async () => {
-      const [row] = await db
-        .select()
-        .from(tables.users)
-        .where(sql`lower(${tables.users.email}) = lower(${user.email})`)
-        .limit(1);
-      return row;
-    };
-
-    let dbUser = await findLocalUser();
-    if (!dbUser) {
-      // The password hash is random and unusable: local accounts never authenticate through /auth/login.
-      await db
-        .insert(tables.users)
-        .values({
-          email: user.email,
-          name: user.name,
-          passwordHash: `!${randomBytes(32).toString("hex")}`,
-        })
-        .onConflictDoNothing();
-      // Re-select instead of trusting RETURNING, so a concurrent first login still resolves to one row.
-      dbUser = await findLocalUser();
-    }
-    if (!dbUser) throw new HttpError(500, "local_user_unavailable");
-
-    const userId = dbUser.id;
-    const memberships = await tenantsForUser(db, userId);
-    const tenantId: string | null = memberships[0]?.tenantId ?? null;
-
-    const s = await createSession(db, userId, tenantId, { userAgent: req.headers["user-agent"], ip: req.ip });
-
-    // Record the local role onto the session row in the DB.
-    const tokenHash = hashToken(s.token);
-    await setSessionLocalRole(db, tokenHash, user.role);
-
-    setCookie(reply, s.token, s.expiresAt);
-    return {
-      tenantId,
-      localRole: user.role,
-      user: { id: userId, name: user.name, email: user.email },
-    };
+    const body = LoginBody.parse(req.body);
+    const [user] = await db.select().from(tables.users)
+      .where(sql`lower(${tables.users.email}) = lower(${body.email.trim()})`).limit(1);
+    const ok = await verifyPassword(body.password, user?.passwordHash ?? (await dummyHashPromise));
+    if (!user || !ok) throw new HttpError(401, "invalid_credentials");
+    const tenantId = (await tenantsForUser(db, user.id))[0]?.tenantId ?? null;
+    const session = await createSession(db, user.id, tenantId, { userAgent: req.headers["user-agent"], ip: req.ip });
+    setCookie(reply, session.token, session.expiresAt);
+    return { tenantId, localRole: null, user: { id: user.id, name: user.name, email: user.email } };
   });
 
   app.get("/auth/me", async (req) => {
@@ -237,7 +195,7 @@ export async function authRoutes(app: FastifyInstance, { db, mailer }: { db: Db;
       const link = `${env.WEB_ORIGIN}/reset-password/${token}`;
       await mailer.send({
         to: user.email,
-        subject: "Reset your Varchasv password",
+        subject: "Reset your Manav password",
         text: `Hello ${user.name},
 
 Someone asked to reset the password for this email address. To choose a new password, open:

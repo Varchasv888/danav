@@ -1,12 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { AcceptInvite } from "@/components/team/AcceptInvite";
 
-import { serverApiUrl as API_URL } from "@/lib/server-api-url";
+import { serverApiUrl as API_URL, manavHeaders } from "@/lib/server-api-url";
 
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const t = await getTranslations("invite");
-  const res = await fetch(`${API_URL}/invitations/lookup/${encodeURIComponent(token)}`, { cache: "no-store" });
+  const res = await fetch(`${API_URL}/invitations/lookup/${encodeURIComponent(token)}`, { cache: "no-store", headers: manavHeaders() });
   if (!res.ok) return <p className="rounded-lg bg-danger-soft p-4 text-sm text-danger">{t("invalid")}</p>;
   const inv = (await res.json()) as { tenantName: string; email: string; roleName: string; hasAccount: boolean };
   return (

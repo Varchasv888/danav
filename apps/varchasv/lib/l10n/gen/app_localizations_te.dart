@@ -10,10 +10,10 @@ class AppLocalizationsTe extends AppLocalizations {
   AppLocalizationsTe([String locale = 'te']) : super(locale);
 
   @override
-  String get brandName => 'Varchasv';
+  String get brandName => 'Manav';
 
   @override
-  String get brandFull => 'Varchasv ERP Systems';
+  String get brandFull => 'Manav';
 
   @override
   String get brandTagline =>
@@ -1332,7 +1332,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get backupSubtitle =>
-      'మీ డేటా మీదే. ఎప్పుడైనా మొత్తం డౌన్‌లోడ్ చేసుకోండి, Varchasv లేకుండానే తెరిచే ఫైళ్లలో.';
+      'మీ డేటా మీదే. ఎప్పుడైనా మొత్తం డౌన్‌లోడ్ చేసుకోండి, Manav లేకుండానే తెరిచే ఫైళ్లలో.';
 
   @override
   String get backupDownload => 'అన్నీ డౌన్‌లోడ్ చేయి (ZIP)';
@@ -1612,7 +1612,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get inviteSignInToAccept =>
-      'అంగీకరించడానికి మీ Varchasv పాస్‌వర్డ్ నమోదు చేయండి.';
+      'అంగీకరించడానికి మీ Manav పాస్‌వర్డ్ నమోదు చేయండి.';
 
   @override
   String get inviteAccept => 'ఆహ్వానాన్ని అంగీకరించండి';
@@ -3295,7 +3295,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get appConnectSubtitle =>
-      'మీ Varchasv ఖాతాతో ఒకసారి సైన్ ఇన్ చేయండి. ఆ తర్వాత యాప్ ఇంటర్నెట్ లేకుండా పనిచేస్తుంది, మీరు ఆన్‌లైన్‌లో ఉన్నప్పుడు సింక్ అవుతుంది.';
+      'మీ Manav ఖాతాతో ఒకసారి సైన్ ఇన్ చేయండి. ఆ తర్వాత యాప్ ఇంటర్నెట్ లేకుండా పనిచేస్తుంది, మీరు ఆన్‌లైన్‌లో ఉన్నప్పుడు సింక్ అవుతుంది.';
 
   @override
   String get appServer => 'సర్వర్ చిరునామా';
@@ -8112,7 +8112,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get hrDeclarationPreviousEmployerTds =>
-      'ఈ సంవత్సరం ఇప్పటికే తగ్గించిన TDS (మునుపటి యజమాని, లేదా Varchasv ముందు)';
+      'ఈ సంవత్సరం ఇప్పటికే తగ్గించిన TDS (మునుపటి యజమాని, లేదా Manav ముందు)';
 
   @override
   String get hrDeclarationSave => 'ప్రకటన సేవ్ చేయండి';
@@ -9033,7 +9033,7 @@ class AppLocalizationsTe extends AppLocalizations {
       other: '$count మునుపటి నెలలు',
       one: '$count మునుపటి నెల',
     );
-    return 'జీత నిర్మాణం నుండి అంచనా వేసిన $_temp0 చేర్చబడ్డాయి (Varchasv ముందు చెల్లించినవి).';
+    return 'జీత నిర్మాణం నుండి అంచనా వేసిన $_temp0 చేర్చబడ్డాయి (Manav ముందు చెల్లించినవి).';
   }
 
   @override
@@ -9309,7 +9309,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String form16Missing(String months) {
-    return '$monthsకి జీతపు స్లిప్‌లు ఇక్కడ లేవు (Varchasv ముందు చెల్లించినవి). సంతకం చేసే ముందు ఆ జీతం, పన్ను జోడించండి.';
+    return '$monthsకి జీతపు స్లిప్‌లు ఇక్కడ లేవు (Manav ముందు చెల్లించినవి). సంతకం చేసే ముందు ఆ జీతం, పన్ను జోడించండి.';
   }
 
   @override

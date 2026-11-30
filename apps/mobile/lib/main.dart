@@ -139,7 +139,7 @@ class _VarchasvAppState extends State<VarchasvApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Varchasv',
+    title: 'Manav',
     theme: appTheme(),
     debugShowCheckedModeBanner: false,
     home: switch (stage) {

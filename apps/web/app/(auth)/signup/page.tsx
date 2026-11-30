@@ -42,6 +42,7 @@ export default function SignupPage() {
       await api("/auth/signup", {
         body: {
           name: f.get("name"), email: f.get("email"), password: f.get("password"), businessName: f.get("businessName"),
+          desktopSetupKey: new URLSearchParams(window.location.hash.slice(1)).get("setup") ?? undefined,
           stateCode, gstin: gstin.trim() || undefined, industry: f.get("industry"), locale,
         },
       });

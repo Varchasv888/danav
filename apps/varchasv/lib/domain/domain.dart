@@ -1,4 +1,4 @@
-/// Varchasv business rules for the offline app: a Dart port of packages/domain (TypeScript).
+/// Manav business rules for the offline app: a Dart port of packages/domain (TypeScript).
 /// Both implementations must pass spec/fixtures/*.json; change a fixture first, then both ports.
 library;
 

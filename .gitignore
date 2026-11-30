@@ -27,3 +27,6 @@ graphify-out/
 .agents/
 .claude/skills/
 skills-lock.json
+desktop/.windows-stage/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/

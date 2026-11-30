@@ -1,7 +1,7 @@
 {
   "brand": {
-    "name": "Varchasv",
-    "full": "Varchasv ERP Systems",
+    "name": "Manav",
+    "full": "Manav",
     "tagline": "હિસાબ, જીએસટી, સ્ટોક અને પગાર, ઓનલાઇન અને ઓફલાઇન, તમારી ભાષામાં."
   },
   "common": {
@@ -52,7 +52,7 @@
   "auth": {
     "loginTitle": "તમારા વ્યવસાયમાં સાઇન ઇન કરો",
     "loginSubtitle": "ફરી સ્વાગત છે.",
-    "signupTitle": "Varchasv પર તમારો વ્યવસાય શરૂ કરો",
+    "signupTitle": "Manav પર તમારો વ્યવસાય શરૂ કરો",
     "signupSubtitle": "₹40 લાખથી ઓછા ટર્નઓવરવાળા વ્યવસાયો માટે મફત. કાર્ડની જરૂર નથી.",
     "email": "ઇમેઇલ",
     "password": "પાસવર્ડ",
@@ -66,7 +66,7 @@
     "login": "સાઇન ઇન",
     "signup": "ખાતું બનાવો",
     "logout": "સાઇન આઉટ",
-    "noAccount": "Varchasv પર નવા છો?",
+    "noAccount": "Manav પર નવા છો?",
     "haveAccount": "પહેલેથી ખાતું છે?",
     "createOne": "ખાતું બનાવો",
     "signInInstead": "સાઇન ઇન",
@@ -481,7 +481,7 @@
   },
   "backup": {
     "title": "બેકઅપ અને એક્સપોર્ટ",
-    "subtitle": "તમારો ડેટા તમારો છે. ગમે ત્યારે બધો ડાઉનલોડ કરો, Varchasv વગર ખુલે તેવી ફાઇલોમાં.",
+    "subtitle": "તમારો ડેટા તમારો છે. ગમે ત્યારે બધો ડાઉનલોડ કરો, Manav વગર ખુલે તેવી ફાઇલોમાં.",
     "download": "બધું ડાઉનલોડ કરો (ZIP)",
     "what": "તમને શું મળે છે",
     "item1": "દરેક કોષ્ટક Excel માટે CSV ફાઇલમાં અને ચોક્કસ કિંમતો સાથે JSON ફાઇલમાં.",
@@ -505,7 +505,7 @@
     "drillBad": "This backup has problems:",
     "errors": {
       "wrong_passphrase": "That passphrase does not open this file, or the file is damaged.",
-      "not_a_backup": "That is not a Varchasv locked backup.",
+      "not_a_backup": "That is not a Manav locked backup.",
       "damaged_backup": "That file is damaged and cannot be read.",
       "backup_damaged": "This backup is damaged or incomplete, so it was not restored.",
       "step_up_required": "Confirm your password to continue."
@@ -658,7 +658,7 @@
     "title": "{business}માં જોડાઓ",
     "subtitle": "{email}ને {role} તરીકે આમંત્રણ મળ્યું છે.",
     "createAccount": "સ્વીકારવા માટે તમારું ખાતું બનાવો.",
-    "signInToAccept": "સ્વીકારવા માટે તમારો Varchasv પાસવર્ડ દાખલ કરો.",
+    "signInToAccept": "સ્વીકારવા માટે તમારો Manav પાસવર્ડ દાખલ કરો.",
     "accept": "આમંત્રણ સ્વીકારો",
     "invalid": "આ આમંત્રણ લિંક અમાન્ય છે, વપરાઈ ગઈ છે અથવા સમાપ્ત થઈ ગઈ છે. નવી માગો."
   },
@@ -1320,7 +1320,7 @@
   },
   "app": {
     "connectTitle": "આ ડિવાઇસ જોડો",
-    "connectSubtitle": "તમારા Varchasv ખાતાથી એક વાર સાઇન ઇન કરો. પછી એપ ઇન્ટરનેટ વગર ચાલે છે અને ઓનલાઇન હો ત્યારે સિંક થાય છે.",
+    "connectSubtitle": "તમારા Manav ખાતાથી એક વાર સાઇન ઇન કરો. પછી એપ ઇન્ટરનેટ વગર ચાલે છે અને ઓનલાઇન હો ત્યારે સિંક થાય છે.",
     "server": "સર્વર સરનામું",
     "connect": "જોડો",
     "connecting": "જોડાઈ રહ્યું છે…",
@@ -3567,7 +3567,7 @@
       "otherDeductions": "અન્ય કપાતો (80E, 80G…)",
       "otherIncome": "અન્ય આવક",
       "previousEmployerSalary": "આ વર્ષે અગાઉના નોકરીદાતાનો પગાર",
-      "previousEmployerTds": "આ વર્ષે પહેલેથી કપાયેલ TDS (અગાઉનો નોકરીદાતા, અથવા Varchasv પહેલાં)",
+      "previousEmployerTds": "આ વર્ષે પહેલેથી કપાયેલ TDS (અગાઉનો નોકરીદાતા, અથવા Manav પહેલાં)",
       "save": "ઘોષણા સાચવો"
     },
     "attendance": {
@@ -3908,7 +3908,7 @@
       "admin": "PF વહીવટ",
       "esiEmployer": "ESI (નોકરીદાતા)",
       "computerGenerated": "આ કમ્પ્યુટર દ્વારા બનાવેલી પગાર સ્લિપ છે, સહીની જરૂર નથી.",
-      "estimated": "પગાર માળખામાંથી અંદાજિત {count, plural, one {{count} અગાઉનો મહિનો} other {{count} અગાઉના મહિના}} સામેલ (Varchasv પહેલાં ચૂકવેલ)."
+      "estimated": "પગાર માળખામાંથી અંદાજિત {count, plural, one {{count} અગાઉનો મહિનો} other {{count} અગાઉના મહિના}} સામેલ (Manav પહેલાં ચૂકવેલ)."
     },
     "extra": {
       "title": "વધારાની કમાણી (ફક્ત આ મહિને)",
@@ -4013,7 +4013,7 @@
     "verification": "ઉપલબ્ધ હિસાબી ચોપડા, દસ્તાવેજો અને રેકોર્ડના આધારે ઉપરની માહિતી સાચી અને યોગ્ય હોવાનું પ્રમાણિત કરવામાં આવે છે.",
     "signature": "કર કાપવા માટે જવાબદાર વ્યક્તિની સહી",
     "partA": "ભાગ A (TRACESમાંથી) જોડવો.",
-    "missing": "{months}ની પગાર સ્લિપ અહીં નથી (Varchasv પહેલાં ચૂકવેલ). સહી પહેલાં તે પગાર અને કર ઉમેરો."
+    "missing": "{months}ની પગાર સ્લિપ અહીં નથી (Manav પહેલાં ચૂકવેલ). સહી પહેલાં તે પગાર અને કર ઉમેરો."
   },
   "mfg": {
     "boms": {
@@ -5981,7 +5981,7 @@
     "title": "Devices and sync",
     "subtitle": "The phones and computers that work offline for this business, when each last synced, and anything the server refused.",
     "devices": "Devices",
-    "none": "No device has signed in yet. Install the Varchasv app, sign in and it appears here.",
+    "none": "No device has signed in yet. Install the Manav app, sign in and it appears here.",
     "lastSeen": "Last synced {when}",
     "neverSeen": "never",
     "active": "Active",
@@ -8037,7 +8037,7 @@
       "reviewed": "Reviewed",
       "filed": "Filed on the portal"
     },
-    "note": "Varchasv prepares the figures. The return itself is filed by hand on the GST portal; record it here once it is filed. Nothing is sent to the portal from this screen.",
+    "note": "Manav prepares the figures. The return itself is filed by hand on the GST portal; record it here once it is filed. Nothing is sent to the portal from this screen.",
     "changed": "The books now give different figures from the ones that were reviewed. Review again before recording the filing.",
     "entries": "Figures the books cannot know",
     "entriesHint": "Type what applies this month. Leave the rest empty. These go into the return and into the Excel and JSON downloads.",

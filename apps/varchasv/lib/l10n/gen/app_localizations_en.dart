@@ -10,10 +10,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get brandName => 'Varchasv';
+  String get brandName => 'Manav';
 
   @override
-  String get brandFull => 'Varchasv ERP Systems';
+  String get brandFull => 'Manav';
 
   @override
   String get brandTagline =>
@@ -153,7 +153,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLoginSubtitle => 'Welcome back.';
 
   @override
-  String get authSignupTitle => 'Start your business on Varchasv';
+  String get authSignupTitle => 'Start your business on Manav';
 
   @override
   String get authSignupSubtitle =>
@@ -196,7 +196,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLogout => 'Sign out';
 
   @override
-  String get authNoAccount => 'New to Varchasv?';
+  String get authNoAccount => 'New to Manav?';
 
   @override
   String get authHaveAccount => 'Already have an account?';
@@ -1610,7 +1610,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteCreateAccount => 'Create your account to accept.';
 
   @override
-  String get inviteSignInToAccept => 'Enter your Varchasv password to accept.';
+  String get inviteSignInToAccept => 'Enter your Manav password to accept.';
 
   @override
   String get inviteAccept => 'Accept invitation';
@@ -3303,7 +3303,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appConnectSubtitle =>
-      'Sign in once with your Varchasv account. After that the app works without internet and syncs whenever you\'re online.';
+      'Sign in once with your Manav account. After that the app works without internet and syncs whenever you\'re online.';
 
   @override
   String get appServer => 'Server address';
@@ -8165,7 +8165,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hrDeclarationPreviousEmployerTds =>
-      'TDS already deducted this year (previous employer, or before Varchasv)';
+      'TDS already deducted this year (previous employer, or before Manav)';
 
   @override
   String get hrDeclarationSave => 'Save declaration';
@@ -9090,7 +9090,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count earlier months',
       one: '$count earlier month',
     );
-    return 'Includes $_temp0 estimated from the salary structure (paid before Varchasv).';
+    return 'Includes $_temp0 estimated from the salary structure (paid before Manav).';
   }
 
   @override
@@ -9368,7 +9368,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String form16Missing(String months) {
-    return 'No payslips here for $months (paid before Varchasv). Add that salary and tax before signing.';
+    return 'No payslips here for $months (paid before Manav). Add that salary and tax before signing.';
   }
 
   @override

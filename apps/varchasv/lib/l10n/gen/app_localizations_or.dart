@@ -10,10 +10,10 @@ class AppLocalizationsOr extends AppLocalizations {
   AppLocalizationsOr([String locale = 'or']) : super(locale);
 
   @override
-  String get brandName => 'Varchasv';
+  String get brandName => 'Manav';
 
   @override
-  String get brandFull => 'Varchasv ERP Systems';
+  String get brandFull => 'Manav';
 
   @override
   String get brandTagline =>
@@ -1332,7 +1332,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get backupSubtitle =>
-      'ଆପଣଙ୍କ ଡାଟା ଆପଣଙ୍କର। ଯେକୌଣସି ସମୟରେ ସବୁ ଡାଉନଲୋଡ୍ କରନ୍ତୁ, Varchasv ବିନା ମଧ୍ୟ ଖୋଲୁଥିବା ଫାଇଲରେ।';
+      'ଆପଣଙ୍କ ଡାଟା ଆପଣଙ୍କର। ଯେକୌଣସି ସମୟରେ ସବୁ ଡାଉନଲୋଡ୍ କରନ୍ତୁ, Manav ବିନା ମଧ୍ୟ ଖୋଲୁଥିବା ଫାଇଲରେ।';
 
   @override
   String get backupDownload => 'ସବୁ ଡାଉନଲୋଡ୍ କରନ୍ତୁ (ZIP)';
@@ -1615,7 +1615,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get inviteSignInToAccept =>
-      'ଗ୍ରହଣ କରିବାକୁ ଆପଣଙ୍କ Varchasv ପାସୱାର୍ଡ ଦିଅନ୍ତୁ।';
+      'ଗ୍ରହଣ କରିବାକୁ ଆପଣଙ୍କ Manav ପାସୱାର୍ଡ ଦିଅନ୍ତୁ।';
 
   @override
   String get inviteAccept => 'ଆମନ୍ତ୍ରଣ ଗ୍ରହଣ କରନ୍ତୁ';
@@ -3292,7 +3292,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get appConnectSubtitle =>
-      'ଆପଣଙ୍କ Varchasv ଆକାଉଣ୍ଟରେ ଥରେ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ। ତା\'ପରେ ଆପ୍ ଇଣ୍ଟରନେଟ୍ ବିନା ଚାଲେ ଓ ଅନଲାଇନ୍ ଥିଲେ ସିଙ୍କ ହୁଏ।';
+      'ଆପଣଙ୍କ Manav ଆକାଉଣ୍ଟରେ ଥରେ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ। ତା\'ପରେ ଆପ୍ ଇଣ୍ଟରନେଟ୍ ବିନା ଚାଲେ ଓ ଅନଲାଇନ୍ ଥିଲେ ସିଙ୍କ ହୁଏ।';
 
   @override
   String get appServer => 'ସର୍ଭର ଠିକଣା';
@@ -8094,7 +8094,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get hrDeclarationPreviousEmployerTds =>
-      'ଏହି ବର୍ଷ ପୂର୍ବରୁ କଟାଯାଇଥିବା TDS (ପୂର୍ବ ନିଯୁକ୍ତିଦାତା, ବା Varchasv ପୂର୍ବରୁ)';
+      'ଏହି ବର୍ଷ ପୂର୍ବରୁ କଟାଯାଇଥିବା TDS (ପୂର୍ବ ନିଯୁକ୍ତିଦାତା, ବା Manav ପୂର୍ବରୁ)';
 
   @override
   String get hrDeclarationSave => 'ଘୋଷଣା ସେଭ୍ କରନ୍ତୁ';
@@ -9014,7 +9014,7 @@ class AppLocalizationsOr extends AppLocalizations {
       other: '$countଟି ପୂର୍ବ ମାସ',
       one: '$countଟି ପୂର୍ବ ମାସ',
     );
-    return 'ଦରମା ଢାଞ୍ଚାରୁ ଆନୁମାନିକ $_temp0 ଅନ୍ତର୍ଭୁକ୍ତ (Varchasv ପୂର୍ବରୁ ଦିଆଯାଇଥିବା)।';
+    return 'ଦରମା ଢାଞ୍ଚାରୁ ଆନୁମାନିକ $_temp0 ଅନ୍ତର୍ଭୁକ୍ତ (Manav ପୂର୍ବରୁ ଦିଆଯାଇଥିବା)।';
   }
 
   @override
@@ -9288,7 +9288,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String form16Missing(String months) {
-    return '$monthsର ଦରମା ସ୍ଲିପ୍ ଏଠାରେ ନାହିଁ (Varchasv ପୂର୍ବରୁ ଦିଆଯାଇଥିବା)। ସ୍ୱାକ୍ଷର ପୂର୍ବରୁ ସେହି ଦରମା ଓ ଟିକସ ଯୋଗ କରନ୍ତୁ।';
+    return '$monthsର ଦରମା ସ୍ଲିପ୍ ଏଠାରେ ନାହିଁ (Manav ପୂର୍ବରୁ ଦିଆଯାଇଥିବା)। ସ୍ୱାକ୍ଷର ପୂର୍ବରୁ ସେହି ଦରମା ଓ ଟିକସ ଯୋଗ କରନ୍ତୁ।';
   }
 
   @override

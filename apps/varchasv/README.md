@@ -1,6 +1,6 @@
 # varchasv
 
-Varchasv ERP — offline app
+Manav — offline app
 
 ## Getting Started
 

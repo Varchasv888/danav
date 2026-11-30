@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { tables, type Db, type Tx } from "@varchasv/db";
 import { SYSTEM_ROLES, fiscalYearOf, validateGstin, businessDate } from "@varchasv/domain";
 import { audit } from "../lib/audit.js";
-import { badRequest } from "../lib/errors.js";
+import { badRequest, conflict } from "../lib/errors.js";
 import { hashPassword } from "../lib/password.js";
 import { ensureChart } from "./accounting.js";
 
@@ -94,10 +94,15 @@ export async function createBusiness(tx: Tx, userId: string, input: BusinessInpu
 }
 
 /** New user + their first business, in one transaction. */
-export async function signup(db: Db, input: SignupInput) {
+export async function signup(db: Db, input: SignupInput, firstUserOnly = false) {
   checkGstin(input); // fail fast, before hashing the password
   const passwordHash = await hashPassword(input.password);
   return db.transaction(async (tx) => {
+    if (firstUserOnly) {
+      await tx.execute(sql`select pg_advisory_xact_lock(1634012781)`);
+      const existing = await tx.select({ id: tables.users.id }).from(tables.users).limit(1);
+      if (existing.length) throw conflict("desktop_setup_complete");
+    }
     const [user] = await tx
       .insert(tables.users)
       .values({ name: input.name, email: input.email.trim(), passwordHash, locale: input.locale ?? "en" })

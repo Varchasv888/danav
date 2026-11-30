@@ -10,10 +10,10 @@ class AppLocalizationsMr extends AppLocalizations {
   AppLocalizationsMr([String locale = 'mr']) : super(locale);
 
   @override
-  String get brandName => 'Varchasv';
+  String get brandName => 'Manav';
 
   @override
-  String get brandFull => 'Varchasv ERP Systems';
+  String get brandFull => 'Manav';
 
   @override
   String get brandTagline =>
@@ -153,7 +153,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get authLoginSubtitle => 'पुन्हा स्वागत आहे.';
 
   @override
-  String get authSignupTitle => 'तुमचा व्यवसाय Varchasv वर सुरू करा';
+  String get authSignupTitle => 'तुमचा व्यवसाय Manav वर सुरू करा';
 
   @override
   String get authSignupSubtitle =>
@@ -196,7 +196,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get authLogout => 'साइन आउट करा';
 
   @override
-  String get authNoAccount => 'Varchasv वर नवीन आहात?';
+  String get authNoAccount => 'Manav वर नवीन आहात?';
 
   @override
   String get authHaveAccount => 'आधीच खाते आहे?';
@@ -1326,7 +1326,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get backupSubtitle =>
-      'तुमचा डेटा तुमचा आहे. केव्हाही सगळा डाउनलोड करा, Varchasv शिवायही उघडणाऱ्या फाइलमध्ये.';
+      'तुमचा डेटा तुमचा आहे. केव्हाही सगळा डाउनलोड करा, Manav शिवायही उघडणाऱ्या फाइलमध्ये.';
 
   @override
   String get backupDownload => 'सर्व काही डाउनलोड करा (ZIP)';
@@ -1607,7 +1607,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get inviteSignInToAccept =>
-      'स्वीकारण्यासाठी तुमचा Varchasv पासवर्ड टाका.';
+      'स्वीकारण्यासाठी तुमचा Manav पासवर्ड टाका.';
 
   @override
   String get inviteAccept => 'आमंत्रण स्वीकारा';
@@ -3286,7 +3286,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get appConnectSubtitle =>
-      'तुमच्या Varchasv खात्याने एकदा साइन इन करा. त्यानंतर ॲप इंटरनेटशिवाय चालते आणि ऑनलाइन असताना सिंक होते.';
+      'तुमच्या Manav खात्याने एकदा साइन इन करा. त्यानंतर ॲप इंटरनेटशिवाय चालते आणि ऑनलाइन असताना सिंक होते.';
 
   @override
   String get appServer => 'सर्व्हरचा पत्ता';
@@ -8079,7 +8079,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get hrDeclarationPreviousEmployerTds =>
-      'या वर्षी आधीच कापलेला टीडीएस (आधीचा नियोक्ता, किंवा Varchasv पूर्वी)';
+      'या वर्षी आधीच कापलेला टीडीएस (आधीचा नियोक्ता, किंवा Manav पूर्वी)';
 
   @override
   String get hrDeclarationSave => 'घोषणा जतन करा';
@@ -9003,7 +9003,7 @@ class AppLocalizationsMr extends AppLocalizations {
       other: '$count आधीचे महिने',
       one: '$count आधीचा महिना',
     );
-    return 'वेतन रचनेवरून अंदाजित $_temp0 समाविष्ट (Varchasv पूर्वी दिलेले).';
+    return 'वेतन रचनेवरून अंदाजित $_temp0 समाविष्ट (Manav पूर्वी दिलेले).';
   }
 
   @override
@@ -9277,7 +9277,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String form16Missing(String months) {
-    return '$months च्या वेतन पावत्या येथे नाहीत (Varchasv पूर्वी दिलेले). स्वाक्षरीपूर्वी तो पगार आणि कर जोडा.';
+    return '$months च्या वेतन पावत्या येथे नाहीत (Manav पूर्वी दिलेले). स्वाक्षरीपूर्वी तो पगार आणि कर जोडा.';
   }
 
   @override

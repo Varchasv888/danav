@@ -1,7 +1,7 @@
 {
   "brand": {
-    "name": "Varchasv",
-    "full": "Varchasv ERP Systems",
+    "name": "Manav",
+    "full": "Manav",
     "tagline": "হিচাপ, জিএছটি, মজুত আৰু দৰমহা, অনলাইন আৰু অফলাইন, আপোনাৰ ভাষাত।"
   },
   "common": {
@@ -481,7 +481,7 @@
   },
   "backup": {
     "title": "বেকআপ আৰু এক্সপৰ্ট",
-    "subtitle": "আপোনাৰ ডেটা আপোনাৰেই। যিকোনো সময়তে সকলো ডাউনল’ড কৰক, Varchasv বিনাও খোলা ফাইলত।",
+    "subtitle": "আপোনাৰ ডেটা আপোনাৰেই। যিকোনো সময়তে সকলো ডাউনল’ড কৰক, Manav বিনাও খোলা ফাইলত।",
     "download": "সকলো ডাউনল’ড কৰক (ZIP)",
     "what": "আপুনি কি পাব",
     "item1": "প্ৰতিটো টেবুল Excel ৰ বাবে CSV ফাইলত আৰু সঠিক মানৰ সৈতে JSON ফাইলত।",
@@ -505,7 +505,7 @@
     "drillBad": "This backup has problems:",
     "errors": {
       "wrong_passphrase": "That passphrase does not open this file, or the file is damaged.",
-      "not_a_backup": "That is not a Varchasv locked backup.",
+      "not_a_backup": "That is not a Manav locked backup.",
       "damaged_backup": "That file is damaged and cannot be read.",
       "backup_damaged": "This backup is damaged or incomplete, so it was not restored.",
       "step_up_required": "Confirm your password to continue."
@@ -658,7 +658,7 @@
     "title": "{business}ত যোগদান কৰক",
     "subtitle": "{email}ক {role} হিচাপে আমন্ত্ৰণ জনোৱা হৈছে।",
     "createAccount": "গ্ৰহণ কৰিবলৈ আপোনাৰ একাউণ্ট সৃষ্টি কৰক।",
-    "signInToAccept": "গ্ৰহণ কৰিবলৈ আপোনাৰ Varchasv পাছৱৰ্ড দিয়ক।",
+    "signInToAccept": "গ্ৰহণ কৰিবলৈ আপোনাৰ Manav পাছৱৰ্ড দিয়ক।",
     "accept": "আমন্ত্ৰণ গ্ৰহণ কৰক",
     "invalid": "এই আমন্ত্ৰণ লিংক অবৈধ, ব্যৱহৃত বা ম্যাদ উকলা। নতুন এটা বিচাৰক।"
   },
@@ -1320,7 +1320,7 @@
   },
   "app": {
     "connectTitle": "এই ডিভাইচ সংযোগ কৰক",
-    "connectSubtitle": "আপোনাৰ Varchasv একাউণ্টেৰে এবাৰ চাইন ইন কৰক। তাৰ পিছত এপ ইণ্টাৰনেট অবিহনে চলে আৰু অনলাইন হ'লে ছিংক হয়।",
+    "connectSubtitle": "আপোনাৰ Manav একাউণ্টেৰে এবাৰ চাইন ইন কৰক। তাৰ পিছত এপ ইণ্টাৰনেট অবিহনে চলে আৰু অনলাইন হ'লে ছিংক হয়।",
     "server": "ছাৰ্ভাৰৰ ঠিকনা",
     "connect": "সংযোগ কৰক",
     "connecting": "সংযোগ হৈ আছে…",
@@ -5981,7 +5981,7 @@
     "title": "Devices and sync",
     "subtitle": "The phones and computers that work offline for this business, when each last synced, and anything the server refused.",
     "devices": "Devices",
-    "none": "No device has signed in yet. Install the Varchasv app, sign in and it appears here.",
+    "none": "No device has signed in yet. Install the Manav app, sign in and it appears here.",
     "lastSeen": "Last synced {when}",
     "neverSeen": "never",
     "active": "Active",
@@ -8037,7 +8037,7 @@
       "reviewed": "Reviewed",
       "filed": "Filed on the portal"
     },
-    "note": "Varchasv prepares the figures. The return itself is filed by hand on the GST portal; record it here once it is filed. Nothing is sent to the portal from this screen.",
+    "note": "Manav prepares the figures. The return itself is filed by hand on the GST portal; record it here once it is filed. Nothing is sent to the portal from this screen.",
     "changed": "The books now give different figures from the ones that were reviewed. Review again before recording the filing.",
     "entries": "Figures the books cannot know",
     "entriesHint": "Type what applies this month. Leave the rest empty. These go into the return and into the Excel and JSON downloads.",

@@ -10,10 +10,10 @@ class AppLocalizationsTa extends AppLocalizations {
   AppLocalizationsTa([String locale = 'ta']) : super(locale);
 
   @override
-  String get brandName => 'Varchasv';
+  String get brandName => 'Manav';
 
   @override
-  String get brandFull => 'Varchasv ERP Systems';
+  String get brandFull => 'Manav';
 
   @override
   String get brandTagline =>
@@ -1342,7 +1342,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get backupSubtitle =>
-      'உங்கள் தரவு உங்களுடையது. எப்போது வேண்டுமானாலும் முழுவதையும் பதிவிறக்குங்கள், Varchasv இல்லாமலும் திறக்கும் கோப்புகளில்.';
+      'உங்கள் தரவு உங்களுடையது. எப்போது வேண்டுமானாலும் முழுவதையும் பதிவிறக்குங்கள், Manav இல்லாமலும் திறக்கும் கோப்புகளில்.';
 
   @override
   String get backupDownload => 'அனைத்தையும் பதிவிறக்கு (ZIP)';
@@ -1623,7 +1623,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get inviteSignInToAccept =>
-      'ஏற்க உங்கள் Varchasv கடவுச்சொல்லை உள்ளிடவும்.';
+      'ஏற்க உங்கள் Manav கடவுச்சொல்லை உள்ளிடவும்.';
 
   @override
   String get inviteAccept => 'அழைப்பை ஏற்கவும்';
@@ -3330,7 +3330,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get appConnectSubtitle =>
-      'உங்கள் Varchasv கணக்கில் ஒருமுறை உள்நுழையவும். பின்னர் செயலி இணையம் இல்லாமலும் இயங்கும், ஆன்லைனில் இருக்கும்போது ஒத்திசைக்கும்.';
+      'உங்கள் Manav கணக்கில் ஒருமுறை உள்நுழையவும். பின்னர் செயலி இணையம் இல்லாமலும் இயங்கும், ஆன்லைனில் இருக்கும்போது ஒத்திசைக்கும்.';
 
   @override
   String get appServer => 'சேவையக முகவரி';

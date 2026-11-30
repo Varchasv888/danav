@@ -1,12 +1,12 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { serverApiUrl } from "@/lib/server-api-url";
+import { serverApiUrl, manavHeaders } from "@/lib/server-api-url";
 
 /** Server-side call to the API, forwarding the user's session cookie. Redirects to /login on 401. */
 export async function serverApi<T>(path: string): Promise<T> {
   const cookieHeader = (await cookies()).toString();
-  const res = await fetch(`${serverApiUrl}${path}`, { headers: { cookie: cookieHeader }, cache: "no-store" });
+  const res = await fetch(`${serverApiUrl}${path}`, { headers: { ...manavHeaders(), cookie: cookieHeader }, cache: "no-store" });
   if (res.status === 401) redirect("/login");
   if (res.status === 403) {
     const error = await res.clone().json().catch(() => null);

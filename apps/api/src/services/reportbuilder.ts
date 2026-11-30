@@ -161,7 +161,7 @@ export async function emailReport(tx: Tx, perms: Set<string>, mailer: Mailer, in
   const csv = reportCsv(input.name, result);
   for (const to of input.to) {
     await mailer.send({
-      to, subject: `${input.name}: ${result.from} to ${result.to}`, text: `${input.name}\n${result.from} to ${result.to}\n${result.rows.length} rows attached.\n\n— Varchasv ERP`,
+      to, subject: `${input.name}: ${result.from} to ${result.to}`, text: `${input.name}\n${result.from} to ${result.to}\n${result.rows.length} rows attached.\n\n— Manav`,
       attachments: [{ filename: `${input.name.replace(/[^\w-]+/g, "-")}-${result.to}.csv`, contentType: "text/csv", content: csv }],
     });
   }
@@ -231,7 +231,7 @@ export async function runDueReports(db: Db, mailer: Mailer, now = new Date()) {
         for (const to of r.recipients) {
           await mailer.send({
             to, subject: `${r.name}: ${result.from} to ${result.to}`,
-            text: `${r.name}\n${result.from} to ${result.to}\n${result.rows.length} rows attached.\n\n— Varchasv ERP`,
+            text: `${r.name}\n${result.from} to ${result.to}\n${result.rows.length} rows attached.\n\n— Manav`,
             attachments: [{ filename: `${r.name.replace(/[^\w-]+/g, "-")}-${result.to}.csv`, contentType: "text/csv", content: csv }],
           });
         }

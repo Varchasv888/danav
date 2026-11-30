@@ -54,7 +54,7 @@ export async function businessExport(tx: Tx, businessName: string, now = new Dat
   const total = summary.reduce((s, t) => s + t.rows, 0);
   const readme = [
     `${businessName}: full data export`,
-    `Made on ${businessDate(now)} from Varchasv ERP Systems.`,
+    `Made on ${businessDate(now)} from Manav Systems.`,
     "",
     "What is inside",
     "  csv/    one file per table, opens in Excel (UTF-8). A text value that starts with = + - or @ has an apostrophe added in front so it cannot run as a formula; use the JSON copy when you need the exact value.",

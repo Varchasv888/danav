@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const Env = z.object({
-  DATABASE_URL: z.string().default("postgres://varchasv_app:varchasv_app_dev@localhost:5433/varchasv"),
+  DATABASE_URL: z.string().min(1),
   API_PORT: z.coerce.number().default(4100),
   // Comma-separated list of allowed web origins, e.g. "https://yourapp.vercel.app,https://yourapp.com"
   WEB_ORIGIN: z.string().default("http://localhost:3100"),
@@ -11,7 +11,7 @@ const Env = z.object({
   SECRETS_KEY: z.string().optional(),
   // Send email over SMTP, e.g. smtps://user:pass@smtp.example.com:465. Without it, emails go to the log.
   SMTP_URL: z.string().optional(),
-  MAIL_FROM: z.string().default("Varchasv ERP <no-reply@varchasv.in>"),
+  MAIL_FROM: z.string().default("Manav <no-reply@varchasv.in>"),
   // Session cookies need HTTPS when true; defaults to on in production. Set false only to test over plain HTTP.
   COOKIE_SECURE: z.enum(["true", "false"]).optional(),
   // Requests per minute per session (or per IP when signed out) on routes without a limit of their own.
@@ -20,11 +20,6 @@ const Env = z.object({
   DB_POOL_MAX: z.coerce.number().int().positive().default(10),
   // Lets a scheduler (Vercel Cron) call GET /cron/reports with "Authorization: Bearer <CRON_SECRET>".
   CRON_SECRET: z.string().min(16).optional(),
-  // Local-login account overrides. Set these in Vercel to avoid shipping default credentials.
-  LOCAL_MASTER_EMAIL: z.string().email().optional(),
-  LOCAL_MASTER_PASSWORD: z.string().min(8).optional(),
-  LOCAL_STAFF_EMAIL: z.string().email().optional(),
-  LOCAL_STAFF_PASSWORD: z.string().min(8).optional(),
 });
 
 // Hosts that inject their own DATABASE_URL (as the database owner, e.g. the Vercel–Neon integration)

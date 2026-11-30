@@ -18,3 +18,8 @@ if (!process.env.API_URL && process.env.NODE_ENV === "production") {
 }
 
 export const serverApiUrl: string = process.env.API_URL ?? "http://localhost:4100";
+
+export function manavHeaders(): Record<string, string> {
+  const key = process.env.MANAV_DESKTOP_API_KEY;
+  return key ? { "x-manav-internal": key } : {};
+}

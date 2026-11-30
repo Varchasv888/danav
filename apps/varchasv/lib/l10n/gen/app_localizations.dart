@@ -121,13 +121,13 @@ abstract class AppLocalizations {
   /// No description provided for @brandName.
   ///
   /// In en, this message translates to:
-  /// **'Varchasv'**
+  /// **'Manav'**
   String get brandName;
 
   /// No description provided for @brandFull.
   ///
   /// In en, this message translates to:
-  /// **'Varchasv ERP Systems'**
+  /// **'Manav'**
   String get brandFull;
 
   /// No description provided for @brandTagline.
@@ -397,7 +397,7 @@ abstract class AppLocalizations {
   /// No description provided for @authSignupTitle.
   ///
   /// In en, this message translates to:
-  /// **'Start your business on Varchasv'**
+  /// **'Start your business on Manav'**
   String get authSignupTitle;
 
   /// No description provided for @authSignupSubtitle.
@@ -481,7 +481,7 @@ abstract class AppLocalizations {
   /// No description provided for @authNoAccount.
   ///
   /// In en, this message translates to:
-  /// **'New to Varchasv?'**
+  /// **'New to Manav?'**
   String get authNoAccount;
 
   /// No description provided for @authHaveAccount.
@@ -3085,7 +3085,7 @@ abstract class AppLocalizations {
   /// No description provided for @inviteSignInToAccept.
   ///
   /// In en, this message translates to:
-  /// **'Enter your Varchasv password to accept.'**
+  /// **'Enter your Manav password to accept.'**
   String get inviteSignInToAccept;
 
   /// No description provided for @inviteAccept.
@@ -6181,7 +6181,7 @@ abstract class AppLocalizations {
   /// No description provided for @appConnectSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign in once with your Varchasv account. After that the app works without internet and syncs whenever you\'re online.'**
+  /// **'Sign in once with your Manav account. After that the app works without internet and syncs whenever you\'re online.'**
   String get appConnectSubtitle;
 
   /// No description provided for @appServer.
@@ -14827,7 +14827,7 @@ abstract class AppLocalizations {
   /// No description provided for @hrDeclarationPreviousEmployerTds.
   ///
   /// In en, this message translates to:
-  /// **'TDS already deducted this year (previous employer, or before Varchasv)'**
+  /// **'TDS already deducted this year (previous employer, or before Manav)'**
   String get hrDeclarationPreviousEmployerTds;
 
   /// No description provided for @hrDeclarationSave.
@@ -16489,7 +16489,7 @@ abstract class AppLocalizations {
   /// No description provided for @payrollSlipEstimated.
   ///
   /// In en, this message translates to:
-  /// **'Includes {count, plural, one {{count} earlier month} other {{count} earlier months}} estimated from the salary structure (paid before Varchasv).'**
+  /// **'Includes {count, plural, one {{count} earlier month} other {{count} earlier months}} estimated from the salary structure (paid before Manav).'**
   String payrollSlipEstimated(num count);
 
   /// No description provided for @payrollExtraTitle.
@@ -17005,7 +17005,7 @@ abstract class AppLocalizations {
   /// No description provided for @form16Missing.
   ///
   /// In en, this message translates to:
-  /// **'No payslips here for {months} (paid before Varchasv). Add that salary and tax before signing.'**
+  /// **'No payslips here for {months} (paid before Manav). Add that salary and tax before signing.'**
   String form16Missing(String months);
 
   /// No description provided for @mfgBomsTitle.

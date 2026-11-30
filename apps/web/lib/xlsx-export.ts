@@ -80,7 +80,7 @@ function addSheet(wb: import("exceljs").Workbook, opts: SheetSpec) {
 export async function downloadXlsxSheets(name: string, sheets: SheetSpec[]) {
   const ExcelJS = (await import("exceljs")).default;
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Varchasv ERP";
+  wb.creator = "Manav";
   wb.created = new Date();
   for (const sh of sheets) addSheet(wb, sh);
   const buf = await wb.xlsx.writeBuffer();

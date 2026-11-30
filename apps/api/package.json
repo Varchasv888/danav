@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Varchasv cloud API (Fastify): auth, tenancy, masters, sync and GSP relay.",
+  "description": "Manav cloud API (Fastify): auth, tenancy, masters, sync and GSP relay.",
   "scripts": {
     "dev": "tsx watch --env-file=../../.env src/server.ts",
     "start": "node --env-file=../../.env dist/server.js",

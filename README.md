@@ -196,7 +196,7 @@ Limits on the Hobby plan:
 - **Monthly run:** a draft is built from salary structures and attendance (absent, half days, unpaid
   leave, and days before joining or after leaving are loss of pay); loss-of-pay days and deductions
   (e.g. an advance recovered) can be typed in. TDS projects the year's salary (final payslips so far,
-  months paid before Varchasv estimated from the structure, this month, the rest at the current
+  months paid before Manav estimated from the structure, this month, the rest at the current
   structure) and spreads the tax still due over the months left. Months are run in order.
 - **Finalizing** posts Dr Salaries & Wages and Employer PF/ESI/LWF, Cr Salary Payable, PF, ESI, PT, LWF
   and TDS Payable (and Salary Advances for recoveries), and locks that month's attendance and leave.
@@ -222,7 +222,7 @@ Limits on the Hobby plan:
 - **TDS returns:** Form 24Q deductee rows (Annexure I) and, in Q4, each employee's year (Annexure II)
   as CSV for the NSDL Return Preparation Utility; it flags a missing TAN or PAN and months where
   TDS deducted and deposited differ. **Form 16 Part B** is printed from final payslips (Part A comes
-  from TRACES); months paid before Varchasv are listed so they can be added before signing.
+  from TRACES); months paid before Manav are listed so they can be added before signing.
 - **Salary register** (CSV) and **payslip emails** for each final run.
 - **Offline app:** employees, leave types and requests, attendance from the start of last month, and
   payslips of final runs sync to the device. Attendance and leave requests can be made offline; the

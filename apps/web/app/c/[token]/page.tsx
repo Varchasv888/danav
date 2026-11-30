@@ -1,12 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { CatalogueSheet, type SheetTile } from "@/components/inventory/CatalogueSheet";
 
-import { serverApiUrl as API_URL } from "@/lib/server-api-url";
+import { serverApiUrl as API_URL, manavHeaders } from "@/lib/server-api-url";
 type Shared = { company: string; name: string; party: string | null; until: string | null; tiles: SheetTile[] };
 
 async function load(token: string): Promise<Shared | null> {
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
-  const res = await fetch(`${API_URL}/public/catalogue/${token}`, { cache: "no-store" });
+  const res = await fetch(`${API_URL}/public/catalogue/${token}`, { cache: "no-store", headers: manavHeaders() });
   return res.ok ? ((await res.json()) as Shared) : null;
 }
 

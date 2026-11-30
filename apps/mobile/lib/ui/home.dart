@@ -84,7 +84,7 @@ class _HomeShellState extends State<HomeShell> {
           appBar: AppBar(
             title: Text(
               widget.store.business.isEmpty
-                  ? 'Varchasv'
+                  ? 'Manav'
                   : widget.store.business,
             ),
             actions: [

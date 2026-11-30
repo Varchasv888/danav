@@ -1,4 +1,4 @@
-/// Talking to the Varchasv server. The server keeps the books; the app only asks for data and hands over finished documents.
+/// Talking to the Manav server. The server keeps the books; the app only asks for data and hands over finished documents.
 library;
 
 import 'dart:async';

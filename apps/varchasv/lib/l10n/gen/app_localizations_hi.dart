@@ -10,10 +10,10 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
-  String get brandName => 'वर्चस्व';
+  String get brandName => 'मानव';
 
   @override
-  String get brandFull => 'वर्चस्व ईआरपी सिस्टम्स';
+  String get brandFull => 'मानव';
 
   @override
   String get brandTagline =>
@@ -153,7 +153,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get authLoginSubtitle => 'फिर से स्वागत है।';
 
   @override
-  String get authSignupTitle => 'वर्चस्व पर अपना व्यवसाय शुरू करें';
+  String get authSignupTitle => 'मानव पर अपना व्यवसाय शुरू करें';
 
   @override
   String get authSignupSubtitle =>
@@ -197,7 +197,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get authLogout => 'साइन आउट';
 
   @override
-  String get authNoAccount => 'वर्चस्व पर नए हैं?';
+  String get authNoAccount => 'मानव पर नए हैं?';
 
   @override
   String get authHaveAccount => 'पहले से खाता है?';
@@ -1328,7 +1328,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get backupSubtitle =>
-      'आपका डेटा आपका है। जब चाहें पूरा डाउनलोड करें, ऐसी फ़ाइलों में जो Varchasv के बिना भी खुलती हैं।';
+      'आपका डेटा आपका है। जब चाहें पूरा डाउनलोड करें, ऐसी फ़ाइलों में जो Manav के बिना भी खुलती हैं।';
 
   @override
   String get backupDownload => 'सब कुछ डाउनलोड करें (ZIP)';
@@ -1609,7 +1609,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get inviteSignInToAccept =>
-      'स्वीकार करने के लिए अपना वर्चस्व पासवर्ड डालें।';
+      'स्वीकार करने के लिए अपना मानव पासवर्ड डालें।';
 
   @override
   String get inviteAccept => 'आमंत्रण स्वीकार करें';
@@ -3286,7 +3286,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get appConnectSubtitle =>
-      'अपने वर्चस्व खाते से एक बार साइन इन करें। उसके बाद ऐप बिना इंटरनेट के चलता है और ऑनलाइन होने पर सिंक हो जाता है।';
+      'अपने मानव खाते से एक बार साइन इन करें। उसके बाद ऐप बिना इंटरनेट के चलता है और ऑनलाइन होने पर सिंक हो जाता है।';
 
   @override
   String get appServer => 'सर्वर का पता';
@@ -8087,7 +8087,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get hrDeclarationPreviousEmployerTds =>
-      'इस साल पहले कटा टीडीएस (पिछला नियोक्ता, या Varchasv से पहले)';
+      'इस साल पहले कटा टीडीएस (पिछला नियोक्ता, या Manav से पहले)';
 
   @override
   String get hrDeclarationSave => 'घोषणा सहेजें';
@@ -9010,7 +9010,7 @@ class AppLocalizationsHi extends AppLocalizations {
       other: '$count पिछले महीने',
       one: '$count पिछला महीना',
     );
-    return 'इसमें वेतन संरचना से अनुमानित $_temp0 शामिल (Varchasv से पहले भुगतान)।';
+    return 'इसमें वेतन संरचना से अनुमानित $_temp0 शामिल (Manav से पहले भुगतान)।';
   }
 
   @override
@@ -9285,7 +9285,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String form16Missing(String months) {
-    return '$months की वेतन पर्चियाँ यहाँ नहीं हैं (Varchasv से पहले भुगतान)। हस्ताक्षर से पहले वह वेतन और कर जोड़ें।';
+    return '$months की वेतन पर्चियाँ यहाँ नहीं हैं (Manav से पहले भुगतान)। हस्ताक्षर से पहले वह वेतन और कर जोड़ें।';
   }
 
   @override

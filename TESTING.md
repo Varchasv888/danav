@@ -1,4 +1,4 @@
-# Testing Varchasv ERP by hand
+# Testing Manav by hand
 
 This guide is for people trying the system as a real business would. Each section lists things to
 do and what should happen. If something behaves differently, that's a bug worth reporting (see the end).

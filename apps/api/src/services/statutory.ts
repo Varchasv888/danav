@@ -275,7 +275,7 @@ export async function emailPayslips(tx: Tx, actor: Actor, mailer: Mailer, runId:
         .filter(([, v]) => Number(v) > 0).map(([n, v]) => `  ${n}: ${rupees(v)}`),
       ...d.otherDeductions.map((o) => `  ${o.name}: ${rupees(o.amount)}`),
       `  Total deductions: ${rupees(slip.totalDeductions)}`, "", `Net pay: ${rupees(slip.netPay)} (${Number(slip.paidDays)} paid days)`, "",
-      "This is an automated message from Varchasv ERP Systems.",
+      "This is an automated message from Manav Systems.",
     ];
     await mailer.send({ to: e.email, subject: `Payslip for ${monthName(run.period)} — ${company.name}`, text: lines.join("\n") });
     sent += 1;

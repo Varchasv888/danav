@@ -1,0 +1,35 @@
+name: Manav Windows installers
+on:
+  workflow_dispatch:
+  push:
+    branches: [desktop/windows-tauri]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.1'
+          cache: npm
+      - name: Install Rust targets
+        shell: pwsh
+        run: rustup target add x86_64-pc-windows-msvc i686-pc-windows-msvc
+      - name: Build and verify
+        shell: pwsh
+        run: ./scripts/build-windows.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Manav-Windows
+          path: |
+            dist/*.exe
+            dist/results/**
+          if-no-files-found: warn

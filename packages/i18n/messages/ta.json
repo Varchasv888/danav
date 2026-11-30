@@ -1,7 +1,7 @@
 {
   "brand": {
-    "name": "Varchasv",
-    "full": "Varchasv ERP Systems",
+    "name": "Manav",
+    "full": "Manav",
     "tagline": "கணக்கு, ஜிஎஸ்டி, சரக்கு, சம்பளம், ஆன்லைனிலும் ஆஃப்லைனிலும், உங்கள் மொழியில்."
   },
   "common": {
@@ -481,7 +481,7 @@
   },
   "backup": {
     "title": "காப்புப்பிரதி மற்றும் ஏற்றுமதி",
-    "subtitle": "உங்கள் தரவு உங்களுடையது. எப்போது வேண்டுமானாலும் முழுவதையும் பதிவிறக்குங்கள், Varchasv இல்லாமலும் திறக்கும் கோப்புகளில்.",
+    "subtitle": "உங்கள் தரவு உங்களுடையது. எப்போது வேண்டுமானாலும் முழுவதையும் பதிவிறக்குங்கள், Manav இல்லாமலும் திறக்கும் கோப்புகளில்.",
     "download": "அனைத்தையும் பதிவிறக்கு (ZIP)",
     "what": "உங்களுக்கு என்ன கிடைக்கும்",
     "item1": "ஒவ்வொரு அட்டவணையும் Excel க்கான CSV கோப்பாகவும், துல்லியமான மதிப்புகளுடன் JSON கோப்பாகவும்.",
@@ -505,7 +505,7 @@
     "drillBad": "This backup has problems:",
     "errors": {
       "wrong_passphrase": "That passphrase does not open this file, or the file is damaged.",
-      "not_a_backup": "That is not a Varchasv locked backup.",
+      "not_a_backup": "That is not a Manav locked backup.",
       "damaged_backup": "That file is damaged and cannot be read.",
       "backup_damaged": "This backup is damaged or incomplete, so it was not restored.",
       "step_up_required": "Confirm your password to continue."
@@ -658,7 +658,7 @@
     "title": "{business}-இல் சேருங்கள்",
     "subtitle": "{email} {role} ஆக அழைக்கப்பட்டுள்ளார்.",
     "createAccount": "ஏற்க உங்கள் கணக்கை உருவாக்கவும்.",
-    "signInToAccept": "ஏற்க உங்கள் Varchasv கடவுச்சொல்லை உள்ளிடவும்.",
+    "signInToAccept": "ஏற்க உங்கள் Manav கடவுச்சொல்லை உள்ளிடவும்.",
     "accept": "அழைப்பை ஏற்கவும்",
     "invalid": "இந்த அழைப்பு இணைப்பு செல்லாதது, பயன்படுத்தப்பட்டது அல்லது காலாவதியானது. புதியதைக் கேளுங்கள்."
   },
@@ -1320,7 +1320,7 @@
   },
   "app": {
     "connectTitle": "இந்தச் சாதனத்தை இணைக்கவும்",
-    "connectSubtitle": "உங்கள் Varchasv கணக்கில் ஒருமுறை உள்நுழையவும். பின்னர் செயலி இணையம் இல்லாமலும் இயங்கும், ஆன்லைனில் இருக்கும்போது ஒத்திசைக்கும்.",
+    "connectSubtitle": "உங்கள் Manav கணக்கில் ஒருமுறை உள்நுழையவும். பின்னர் செயலி இணையம் இல்லாமலும் இயங்கும், ஆன்லைனில் இருக்கும்போது ஒத்திசைக்கும்.",
     "server": "சேவையக முகவரி",
     "connect": "இணை",
     "connecting": "இணைக்கிறது…",
@@ -5981,7 +5981,7 @@
     "title": "Devices and sync",
     "subtitle": "The phones and computers that work offline for this business, when each last synced, and anything the server refused.",
     "devices": "Devices",
-    "none": "No device has signed in yet. Install the Varchasv app, sign in and it appears here.",
+    "none": "No device has signed in yet. Install the Manav app, sign in and it appears here.",
     "lastSeen": "Last synced {when}",
     "neverSeen": "never",
     "active": "Active",
@@ -8037,7 +8037,7 @@
       "reviewed": "Reviewed",
       "filed": "Filed on the portal"
     },
-    "note": "Varchasv prepares the figures. The return itself is filed by hand on the GST portal; record it here once it is filed. Nothing is sent to the portal from this screen.",
+    "note": "Manav prepares the figures. The return itself is filed by hand on the GST portal; record it here once it is filed. Nothing is sent to the portal from this screen.",
     "changed": "The books now give different figures from the ones that were reviewed. Review again before recording the filing.",
     "entries": "Figures the books cannot know",
     "entriesHint": "Type what applies this month. Leave the rest empty. These go into the return and into the Excel and JSON downloads.",

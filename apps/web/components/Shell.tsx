@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { ChevronRight, LogOut, Menu, Plus, Search, Sparkles, X } from "lucide-react";
+import { ChevronRight, LogOut, Menu, Plus, Search, Settings, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -102,7 +102,7 @@ export function Shell({ userName, tenantId, tenants, permissions, children }: Sh
 
   // Remember the page for My Menu's "recently opened", once its title is set.
   useEffect(() => {
-    const id = setTimeout(() => noteVisit(pathname, document.title.replace(/ · Varchasv.*$/, "").trim()), 600);
+    const id = setTimeout(() => noteVisit(pathname, document.title.replace(/ · Manav.*$/, "").trim()), 600);
     return () => clearTimeout(id);
   }, [pathname]);
 
@@ -235,6 +235,7 @@ export function Shell({ userName, tenantId, tenants, permissions, children }: Sh
           <span className="hidden max-w-36 truncate xl:inline">{userName}</span>
         </Link>
         <StepUpDialog />
+            <Link className={shellButton} href="/settings/manav" title="Settings" aria-label="Settings"><Settings className="size-4" /></Link>
         <PasscodeDialog />
         <WorkingDateControl className={clsx(shellButton, "px-2 max-lg:hidden")} />
         <LockScreen className={clsx(shellButton, "px-2 max-lg:hidden")} onSignOut={logout} />

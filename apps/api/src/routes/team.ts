@@ -154,7 +154,7 @@ export async function teamRoutes(app: FastifyInstance, { db, mailer }: { db: Db;
     const inviteUrl = `${env.WEB_ORIGIN}/invite/${token}`;
     await mailer.send({
       to: email,
-      subject: `${auth.user.name} invited you to ${result.tenantName} on Varchasv`,
+      subject: `${auth.user.name} invited you to ${result.tenantName} on Manav`,
       text: `${auth.user.name} has invited you to join ${result.tenantName} as ${result.roleName}.\n\nAccept: ${inviteUrl}\n\nThis link expires in ${INVITE_TTL_DAYS} days.`,
     });
     // The link is also returned so an admin can share it on WhatsApp when email isn't set up yet.

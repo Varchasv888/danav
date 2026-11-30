@@ -141,7 +141,7 @@ const isFestive = (ym: string) => ["08", "09", "10", "11"].includes(ym.slice(5, 
 try {
   console.log(`Creating demo business "${business}"…`);
   const firm = { businessName: business, stateCode: "27", gstin: "27AAPFU0939F1ZV", industry: "apparel", booksFrom };
-  const signup = await send("POST", "/auth/signup", { name: "Asha Verma", email, password, ...firm }, "");
+  const signup = await send("POST", "/auth/signup", { name: "Asha Verma", email, password, ...firm, desktopSetupKey: process.env.MANAV_SMOKE_SETUP_KEY }, "");
   if (signup.status === 409) {
     // The login already exists (an earlier demo): sign in and add this business to it.
     const login = await send("POST", "/auth/login", { email, password }, "");

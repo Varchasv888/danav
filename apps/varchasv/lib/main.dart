@@ -14,7 +14,7 @@ void main() {
   runApp(VarchasvApp(state: state));
 }
 
-/// Offline Varchasv app (Windows, macOS, Linux, Android, iOS). The books live in a local database;
+/// Offline Manav app (Windows, macOS, Linux, Android, iOS). The books live in a local database;
 /// the cloud is reached only to connect once and to sync.
 class VarchasvApp extends StatefulWidget {
   const VarchasvApp({super.key, required this.state});

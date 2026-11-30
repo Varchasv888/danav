@@ -81,7 +81,7 @@ export async function runBackup(db: Db, tenantId: string, trigger: "schedule" | 
         await mailer.send({
           to, subject: `${business}: backup of ${filename.slice(16, 26)}`,
           text: [`The scheduled backup of ${business} is attached (${(sealed.length / 1024).toFixed(0)} KB, ${made.tables} tables, ${made.rows} rows).`, "",
-            "It is locked with the backup passphrase set in Varchasv. Keep this email, or save the file somewhere safe. You will need the passphrase to open it.", "", "Varchasv ERP Systems"].join("\n"),
+            "It is locked with the backup passphrase set in Varchasv. Keep this email, or save the file somewhere safe. You will need the passphrase to open it.", "", "Manav"].join("\n"),
           attachments: [attachment],
         });
       }
@@ -100,7 +100,7 @@ export async function runBackup(db: Db, tenantId: string, trigger: "schedule" | 
     if (error) {
       for (const to of s.recipients) {
         try {
-          await mailer.send({ to, subject: `${business}: backup failed`, text: `The ${trigger === "schedule" ? "scheduled " : ""}backup of ${business} did not complete (${error}).\n\nOpen Settings, Backup in Varchasv to see the details and download a copy by hand.\n\nVarchasv ERP Systems` });
+          await mailer.send({ to, subject: `${business}: backup failed`, text: `The ${trigger === "schedule" ? "scheduled " : ""}backup of ${business} did not complete (${error}).\n\nOpen Settings, Backup in Manav to see the details and download a copy by hand.\n\nVarchasv ERP Systems` });
         } catch { /* the failure is already on record; a second failure to send changes nothing */ }
       }
     }

@@ -61,7 +61,7 @@ async function run() {
   const manifest = {
     browser: browser.version(),
     origin: base.origin,
-    expectedSourceRevision: "15bc6284155364ec004788910cf4d057ea24d4a4",
+    expectedSourceRevision: process.env.BASELINE_REVISION ?? "15bc6284155364ec004788910cf4d057ea24d4a4",
     runs: [],
   };
 

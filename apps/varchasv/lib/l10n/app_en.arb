@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "brandName": "Varchasv",
-  "brandFull": "Varchasv ERP Systems",
+  "brandName": "Manav",
+  "brandFull": "Manav",
   "brandTagline": "Accounts, GST, stock and payroll, online and offline, in your language.",
   "commonSave": "Save",
   "commonSaving": "Saving…",
@@ -60,7 +60,7 @@
   },
   "authLoginTitle": "Sign in to your business",
   "authLoginSubtitle": "Welcome back.",
-  "authSignupTitle": "Start your business on Varchasv",
+  "authSignupTitle": "Start your business on Manav",
   "authSignupSubtitle": "Free for businesses under ₹40 lakh turnover. No card needed.",
   "authEmail": "Email",
   "authPassword": "Password",
@@ -74,7 +74,7 @@
   "authLogin": "Sign in",
   "authSignup": "Create account",
   "authLogout": "Sign out",
-  "authNoAccount": "New to Varchasv?",
+  "authNoAccount": "New to Manav?",
   "authHaveAccount": "Already have an account?",
   "authCreateOne": "Create an account",
   "authSignInInstead": "Sign in",
@@ -695,7 +695,7 @@
     }
   },
   "inviteCreateAccount": "Create your account to accept.",
-  "inviteSignInToAccept": "Enter your Varchasv password to accept.",
+  "inviteSignInToAccept": "Enter your Manav password to accept.",
   "inviteAccept": "Accept invitation",
   "inviteInvalid": "This invitation link is invalid, already used or expired. Ask for a new one.",
   "accountsTitle": "Chart of accounts",
@@ -1483,7 +1483,7 @@
   "fyUnlock": "Remove lock",
   "fyErrorsLockOutsideYear": "The lock date must fall inside this financial year.",
   "appConnectTitle": "Connect this device",
-  "appConnectSubtitle": "Sign in once with your Varchasv account. After that the app works without internet and syncs whenever you're online.",
+  "appConnectSubtitle": "Sign in once with your Manav account. After that the app works without internet and syncs whenever you're online.",
   "appServer": "Server address",
   "appConnect": "Connect",
   "appConnecting": "Connecting…",
@@ -3664,7 +3664,7 @@
   "hrDeclarationOtherDeductions": "Other deductions (80E, 80G…)",
   "hrDeclarationOtherIncome": "Other income",
   "hrDeclarationPreviousEmployerSalary": "Salary from previous employer this year",
-  "hrDeclarationPreviousEmployerTds": "TDS already deducted this year (previous employer, or before Varchasv)",
+  "hrDeclarationPreviousEmployerTds": "TDS already deducted this year (previous employer, or before Manav)",
   "hrDeclarationSave": "Save declaration",
   "hrAttendanceTitle": "Attendance",
   "hrAttendanceSubtitle": "Unmarked working days count as present. Click a day to mark it absent, then half day, then present again.",
@@ -4014,7 +4014,7 @@
   "payrollSlipAdmin": "PF admin",
   "payrollSlipEsiEmployer": "ESI (employer)",
   "payrollSlipComputerGenerated": "This is a computer-generated payslip and needs no signature.",
-  "payrollSlipEstimated": "Includes {count, plural, one {{count} earlier month} other {{count} earlier months}} estimated from the salary structure (paid before Varchasv).",
+  "payrollSlipEstimated": "Includes {count, plural, one {{count} earlier month} other {{count} earlier months}} estimated from the salary structure (paid before Manav).",
   "@payrollSlipEstimated": {
     "placeholders": {
       "count": {
@@ -4135,7 +4135,7 @@
   "form16Verification": "Certified that the information above is true and correct, based on the books of account, documents and records available.",
   "form16Signature": "Signature of the person responsible for deducting tax",
   "form16PartA": "Part A (from TRACES) to be attached.",
-  "form16Missing": "No payslips here for {months} (paid before Varchasv). Add that salary and tax before signing.",
+  "form16Missing": "No payslips here for {months} (paid before Manav). Add that salary and tax before signing.",
   "@form16Missing": {
     "placeholders": {
       "months": {

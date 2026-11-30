@@ -46,7 +46,7 @@ async function yearToDate(tx: Tx, employeeId: string, fyStart: string, periodSta
 }
 
 /**
- * Earlier months of the year that were paid before payroll moved to Varchasv (employed, but no final
+ * Earlier months of the year that were paid before payroll moved to Manav (employed, but no final
  * payslip here): their salary is estimated from the structure then in force, prorated for a joining
  * month, so the year's tax isn't understated.
  */

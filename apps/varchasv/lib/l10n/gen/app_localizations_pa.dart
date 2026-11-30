@@ -10,10 +10,10 @@ class AppLocalizationsPa extends AppLocalizations {
   AppLocalizationsPa([String locale = 'pa']) : super(locale);
 
   @override
-  String get brandName => 'Varchasv';
+  String get brandName => 'Manav';
 
   @override
-  String get brandFull => 'Varchasv ERP Systems';
+  String get brandFull => 'Manav';
 
   @override
   String get brandTagline =>
@@ -153,7 +153,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get authLoginSubtitle => 'ਮੁੜ ਜੀ ਆਇਆਂ ਨੂੰ।';
 
   @override
-  String get authSignupTitle => 'Varchasv \'ਤੇ ਆਪਣਾ ਕਾਰੋਬਾਰ ਸ਼ੁਰੂ ਕਰੋ';
+  String get authSignupTitle => 'Manav \'ਤੇ ਆਪਣਾ ਕਾਰੋਬਾਰ ਸ਼ੁਰੂ ਕਰੋ';
 
   @override
   String get authSignupSubtitle =>
@@ -196,7 +196,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get authLogout => 'ਸਾਈਨ ਆਊਟ';
 
   @override
-  String get authNoAccount => 'Varchasv \'ਤੇ ਨਵੇਂ ਹੋ?';
+  String get authNoAccount => 'Manav \'ਤੇ ਨਵੇਂ ਹੋ?';
 
   @override
   String get authHaveAccount => 'ਪਹਿਲਾਂ ਹੀ ਖਾਤਾ ਹੈ?';
@@ -1331,7 +1331,7 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get backupSubtitle =>
-      'ਤੁਹਾਡਾ ਡੇਟਾ ਤੁਹਾਡਾ ਹੈ। ਜਦੋਂ ਮਰਜ਼ੀ ਸਾਰਾ ਡਾਊਨਲੋਡ ਕਰੋ, Varchasv ਤੋਂ ਬਿਨਾਂ ਵੀ ਖੁੱਲ੍ਹਣ ਵਾਲੀਆਂ ਫਾਈਲਾਂ ਵਿੱਚ।';
+      'ਤੁਹਾਡਾ ਡੇਟਾ ਤੁਹਾਡਾ ਹੈ। ਜਦੋਂ ਮਰਜ਼ੀ ਸਾਰਾ ਡਾਊਨਲੋਡ ਕਰੋ, Manav ਤੋਂ ਬਿਨਾਂ ਵੀ ਖੁੱਲ੍ਹਣ ਵਾਲੀਆਂ ਫਾਈਲਾਂ ਵਿੱਚ।';
 
   @override
   String get backupDownload => 'ਸਭ ਕੁਝ ਡਾਊਨਲੋਡ ਕਰੋ (ZIP)';
@@ -1610,7 +1610,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get inviteCreateAccount => 'ਸਵੀਕਾਰ ਕਰਨ ਲਈ ਆਪਣਾ ਖਾਤਾ ਬਣਾਓ।';
 
   @override
-  String get inviteSignInToAccept => 'ਸਵੀਕਾਰ ਕਰਨ ਲਈ ਆਪਣਾ Varchasv ਪਾਸਵਰਡ ਦਿਓ।';
+  String get inviteSignInToAccept => 'ਸਵੀਕਾਰ ਕਰਨ ਲਈ ਆਪਣਾ Manav ਪਾਸਵਰਡ ਦਿਓ।';
 
   @override
   String get inviteAccept => 'ਸੱਦਾ ਸਵੀਕਾਰ ਕਰੋ';
@@ -3290,7 +3290,7 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get appConnectSubtitle =>
-      'ਆਪਣੇ Varchasv ਖਾਤੇ ਨਾਲ ਇੱਕ ਵਾਰ ਸਾਈਨ ਇਨ ਕਰੋ। ਫਿਰ ਐਪ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦੀ ਹੈ ਅਤੇ ਆਨਲਾਈਨ ਹੋਣ \'ਤੇ ਸਿੰਕ ਹੁੰਦੀ ਹੈ।';
+      'ਆਪਣੇ Manav ਖਾਤੇ ਨਾਲ ਇੱਕ ਵਾਰ ਸਾਈਨ ਇਨ ਕਰੋ। ਫਿਰ ਐਪ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦੀ ਹੈ ਅਤੇ ਆਨਲਾਈਨ ਹੋਣ \'ਤੇ ਸਿੰਕ ਹੁੰਦੀ ਹੈ।';
 
   @override
   String get appServer => 'ਸਰਵਰ ਪਤਾ';
@@ -8084,7 +8084,7 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get hrDeclarationPreviousEmployerTds =>
-      'ਇਸ ਸਾਲ ਪਹਿਲਾਂ ਕੱਟਿਆ TDS (ਪਿਛਲਾ ਮਾਲਕ, ਜਾਂ Varchasv ਤੋਂ ਪਹਿਲਾਂ)';
+      'ਇਸ ਸਾਲ ਪਹਿਲਾਂ ਕੱਟਿਆ TDS (ਪਿਛਲਾ ਮਾਲਕ, ਜਾਂ Manav ਤੋਂ ਪਹਿਲਾਂ)';
 
   @override
   String get hrDeclarationSave => 'ਘੋਸ਼ਣਾ ਸੇਵ ਕਰੋ';
@@ -9009,7 +9009,7 @@ class AppLocalizationsPa extends AppLocalizations {
       other: '$count ਪਿਛਲੇ ਮਹੀਨੇ',
       one: '$count ਪਿਛਲਾ ਮਹੀਨਾ',
     );
-    return 'ਤਨਖਾਹ ਢਾਂਚੇ ਤੋਂ ਅੰਦਾਜ਼ਨ $_temp0 ਸ਼ਾਮਲ (Varchasv ਤੋਂ ਪਹਿਲਾਂ ਦਿੱਤੇ)।';
+    return 'ਤਨਖਾਹ ਢਾਂਚੇ ਤੋਂ ਅੰਦਾਜ਼ਨ $_temp0 ਸ਼ਾਮਲ (Manav ਤੋਂ ਪਹਿਲਾਂ ਦਿੱਤੇ)।';
   }
 
   @override
@@ -9283,7 +9283,7 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String form16Missing(String months) {
-    return '$months ਦੀਆਂ ਤਨਖਾਹ ਸਲਿੱਪਾਂ ਇੱਥੇ ਨਹੀਂ ਹਨ (Varchasv ਤੋਂ ਪਹਿਲਾਂ ਦਿੱਤੀਆਂ)। ਹਸਤਾਖਰ ਤੋਂ ਪਹਿਲਾਂ ਉਹ ਤਨਖਾਹ ਅਤੇ ਟੈਕਸ ਜੋੜੋ।';
+    return '$months ਦੀਆਂ ਤਨਖਾਹ ਸਲਿੱਪਾਂ ਇੱਥੇ ਨਹੀਂ ਹਨ (Manav ਤੋਂ ਪਹਿਲਾਂ ਦਿੱਤੀਆਂ)। ਹਸਤਾਖਰ ਤੋਂ ਪਹਿਲਾਂ ਉਹ ਤਨਖਾਹ ਅਤੇ ਟੈਕਸ ਜੋੜੋ।';
   }
 
   @override

@@ -151,7 +151,7 @@ export async function ask(tx: Tx, actor: Actor, perms: Set<string>, history: Cha
   if (!call) return { mode: "demo" as const, answer: await demoAnswer(tx, perms, question.content, opts.today), tools: used };
 
   const system = [
-    `You are the assistant inside Varchasv ERP for ${company.legalName ?? company.name}, an Indian business. Today is ${opts.today}; the financial year runs April to March.`,
+    `You are the assistant inside Manav for ${company.legalName ?? company.name}, an Indian business. Today is ${opts.today}; the financial year runs April to March.`,
     "Answer only from the tools; if they can't answer, say so. You can't create, change or delete anything: if asked to, explain where in the app it's done.",
     "Show money as ₹ with Indian digit grouping (₹12,34,567.00). Be brief: a sentence or two, then a short list or table if it helps.",
     `Reply in the language of the question (the user's app language is ${opts.locale === "hi" ? "Hindi" : "English"}).`,

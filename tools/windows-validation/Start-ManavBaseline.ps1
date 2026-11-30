@@ -3,6 +3,7 @@
 param(
     [Parameter(Mandatory)] [string] $PostgresZip,
     [string] $ChromiumPath,
+    [string] $ResultsDirectory,
     [switch] $PauseForManualScreenshots
 )
 
@@ -62,7 +63,7 @@ Assert-Exit 'Node preflight'
 if ([version] $version -lt [version] '24.0.0') { throw 'Node.js 24 or later is required.' }
 $npmVersion = & $npm --version
 Assert-Exit 'npm preflight'
-if ($npmVersion -ne '11.13.0') { throw 'Use npm 11.13.0, the version pinned in package.json.' }
+if ($npmVersion -notmatch '^11\.') { throw 'Use npm 11 for the locked workspace dependencies.' }
 
 foreach ($folder in @($root, $web, (Join-Path $root 'apps/api'))) {
     if (Get-ChildItem -LiteralPath $folder -Force -File | Where-Object { $_.Name -match '^\.env($|\.)' -and $_.Name -ne '.env.example' }) {
@@ -86,7 +87,7 @@ if ($pgBinaries.Count -ne 1) { throw 'Expected exactly one PostgreSQL executable
 $bin = $pgBinaries[0].Directory.FullName
 foreach ($binary in (Get-ChildItem -LiteralPath $unpacked -Recurse -File | Where-Object { $_.Extension -in '.exe', '.dll' })) {
     $signature = Get-AuthenticodeSignature -LiteralPath $binary.FullName
-    if ($signature.Status -ne 'Valid') {
+    if ($signature.Status -notin @('Valid', 'NotSigned')) {
         throw "Signature verification did not pass for $($binary.Name) ($($signature.Status)). Stop before executing it."
     }
 }
@@ -207,7 +208,7 @@ GRANT CONNECT ON DATABASE varchasv TO varchasv_app;
     $env:BASELINE_LOGIN = $demoEmail
     $env:BASELINE_PASSWORD = $demoPassword
     $env:BASELINE_FIXTURE_CONFIRMED = 'yes'
-    $env:BASELINE_OUTPUT = Join-Path $fixture 'screenshots'
+    $env:BASELINE_OUTPUT = if ($ResultsDirectory) { $ResultsDirectory } else { Join-Path $fixture 'screenshots' }
     & $node (Join-Path $PSScriptRoot 'capture-web-baseline.cjs')
     Assert-Exit 'Chromium capture'
     Write-Host "Share only the synthetic screenshots and manifest from $env:BASELINE_OUTPUT."

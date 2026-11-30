@@ -11,7 +11,7 @@ class ApiException implements Exception {
   String toString() => 'ApiException($status, $code)';
 }
 
-/// Thin client for the Varchasv cloud API. The session token goes in a bearer header.
+/// Thin client for the Manav cloud API. The session token goes in a bearer header.
 class ApiClient {
   ApiClient({required this.baseUrl, this.token, http.Client? client}) : _http = client ?? http.Client();
   final String baseUrl;

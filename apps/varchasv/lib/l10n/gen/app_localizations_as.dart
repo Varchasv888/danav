@@ -10,10 +10,10 @@ class AppLocalizationsAs extends AppLocalizations {
   AppLocalizationsAs([String locale = 'as']) : super(locale);
 
   @override
-  String get brandName => 'Varchasv';
+  String get brandName => 'Manav';
 
   @override
-  String get brandFull => 'Varchasv ERP Systems';
+  String get brandFull => 'Manav';
 
   @override
   String get brandTagline =>
@@ -1328,7 +1328,7 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get backupSubtitle =>
-      'আপোনাৰ ডেটা আপোনাৰেই। যিকোনো সময়তে সকলো ডাউনল’ড কৰক, Varchasv বিনাও খোলা ফাইলত।';
+      'আপোনাৰ ডেটা আপোনাৰেই। যিকোনো সময়তে সকলো ডাউনল’ড কৰক, Manav বিনাও খোলা ফাইলত।';
 
   @override
   String get backupDownload => 'সকলো ডাউনল’ড কৰক (ZIP)';
@@ -1610,7 +1610,7 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get inviteSignInToAccept =>
-      'গ্ৰহণ কৰিবলৈ আপোনাৰ Varchasv পাছৱৰ্ড দিয়ক।';
+      'গ্ৰহণ কৰিবলৈ আপোনাৰ Manav পাছৱৰ্ড দিয়ক।';
 
   @override
   String get inviteAccept => 'আমন্ত্ৰণ গ্ৰহণ কৰক';
@@ -3285,7 +3285,7 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get appConnectSubtitle =>
-      'আপোনাৰ Varchasv একাউণ্টেৰে এবাৰ চাইন ইন কৰক। তাৰ পিছত এপ ইণ্টাৰনেট অবিহনে চলে আৰু অনলাইন হ\'লে ছিংক হয়।';
+      'আপোনাৰ Manav একাউণ্টেৰে এবাৰ চাইন ইন কৰক। তাৰ পিছত এপ ইণ্টাৰনেট অবিহনে চলে আৰু অনলাইন হ\'লে ছিংক হয়।';
 
   @override
   String get appServer => 'ছাৰ্ভাৰৰ ঠিকনা';

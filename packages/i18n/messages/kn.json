@@ -1,7 +1,7 @@
 {
   "brand": {
-    "name": "Varchasv",
-    "full": "Varchasv ERP Systems",
+    "name": "Manav",
+    "full": "Manav",
     "tagline": "ಲೆಕ್ಕ, ಜಿಎಸ್‌ಟಿ, ದಾಸ್ತಾನು ಮತ್ತು ವೇತನ, ಆನ್‌ಲೈನ್ ಮತ್ತು ಆಫ್‌ಲೈನ್, ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ."
   },
   "common": {
@@ -481,7 +481,7 @@
   },
   "backup": {
     "title": "ಬ್ಯಾಕಪ್ ಮತ್ತು ರಫ್ತು",
-    "subtitle": "ನಿಮ್ಮ ಡೇಟಾ ನಿಮ್ಮದೇ. ಯಾವಾಗ ಬೇಕಾದರೂ ಎಲ್ಲವನ್ನೂ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ, Varchasv ಇಲ್ಲದೆಯೂ ತೆರೆಯುವ ಫೈಲ್‌ಗಳಲ್ಲಿ.",
+    "subtitle": "ನಿಮ್ಮ ಡೇಟಾ ನಿಮ್ಮದೇ. ಯಾವಾಗ ಬೇಕಾದರೂ ಎಲ್ಲವನ್ನೂ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ, Manav ಇಲ್ಲದೆಯೂ ತೆರೆಯುವ ಫೈಲ್‌ಗಳಲ್ಲಿ.",
     "download": "ಎಲ್ಲವನ್ನೂ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (ZIP)",
     "what": "ನಿಮಗೆ ಏನು ಸಿಗುತ್ತದೆ",
     "item1": "ಪ್ರತಿ ಕೋಷ್ಟಕವೂ Excel ಗಾಗಿ CSV ಫೈಲ್ ಆಗಿ ಮತ್ತು ನಿಖರ ಮೌಲ್ಯಗಳ JSON ಫೈಲ್ ಆಗಿ.",
@@ -505,7 +505,7 @@
     "drillBad": "This backup has problems:",
     "errors": {
       "wrong_passphrase": "That passphrase does not open this file, or the file is damaged.",
-      "not_a_backup": "That is not a Varchasv locked backup.",
+      "not_a_backup": "That is not a Manav locked backup.",
       "damaged_backup": "That file is damaged and cannot be read.",
       "backup_damaged": "This backup is damaged or incomplete, so it was not restored.",
       "step_up_required": "Confirm your password to continue."
@@ -658,7 +658,7 @@
     "title": "{business}ಗೆ ಸೇರಿ",
     "subtitle": "{email} ಅವರನ್ನು {role} ಆಗಿ ಆಹ್ವಾನಿಸಲಾಗಿದೆ.",
     "createAccount": "ಸ್ವೀಕರಿಸಲು ನಿಮ್ಮ ಖಾತೆ ರಚಿಸಿ.",
-    "signInToAccept": "ಸ್ವೀಕರಿಸಲು ನಿಮ್ಮ Varchasv ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.",
+    "signInToAccept": "ಸ್ವೀಕರಿಸಲು ನಿಮ್ಮ Manav ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.",
     "accept": "ಆಹ್ವಾನ ಸ್ವೀಕರಿಸಿ",
     "invalid": "ಈ ಆಹ್ವಾನ ಲಿಂಕ್ ಅಮಾನ್ಯ, ಬಳಸಲಾಗಿದೆ ಅಥವಾ ಅವಧಿ ಮುಗಿದಿದೆ. ಹೊಸದನ್ನು ಕೇಳಿ."
   },
@@ -1320,7 +1320,7 @@
   },
   "app": {
     "connectTitle": "ಈ ಸಾಧನವನ್ನು ಸಂಪರ್ಕಿಸಿ",
-    "connectSubtitle": "ನಿಮ್ಮ Varchasv ಖಾತೆಯಿಂದ ಒಮ್ಮೆ ಸೈನ್ ಇನ್ ಮಾಡಿ. ನಂತರ ಆ್ಯಪ್ ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ ಮತ್ತು ಆನ್‌ಲೈನ್ ಇದ್ದಾಗ ಸಿಂಕ್ ಆಗುತ್ತದೆ.",
+    "connectSubtitle": "ನಿಮ್ಮ Manav ಖಾತೆಯಿಂದ ಒಮ್ಮೆ ಸೈನ್ ಇನ್ ಮಾಡಿ. ನಂತರ ಆ್ಯಪ್ ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ ಮತ್ತು ಆನ್‌ಲೈನ್ ಇದ್ದಾಗ ಸಿಂಕ್ ಆಗುತ್ತದೆ.",
     "server": "ಸರ್ವರ್ ವಿಳಾಸ",
     "connect": "ಸಂಪರ್ಕಿಸಿ",
     "connecting": "ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…",
@@ -3567,7 +3567,7 @@
       "otherDeductions": "ಇತರ ಕಡಿತಗಳು (80E, 80G…)",
       "otherIncome": "ಇತರ ಆದಾಯ",
       "previousEmployerSalary": "ಈ ವರ್ಷ ಹಿಂದಿನ ಉದ್ಯೋಗದಾತರಿಂದ ವೇತನ",
-      "previousEmployerTds": "ಈ ವರ್ಷ ಈಗಾಗಲೇ ಕಡಿತಗೊಂಡ TDS (ಹಿಂದಿನ ಉದ್ಯೋಗದಾತ, ಅಥವಾ Varchasv ಮೊದಲು)",
+      "previousEmployerTds": "ಈ ವರ್ಷ ಈಗಾಗಲೇ ಕಡಿತಗೊಂಡ TDS (ಹಿಂದಿನ ಉದ್ಯೋಗದಾತ, ಅಥವಾ Manav ಮೊದಲು)",
       "save": "ಘೋಷಣೆ ಉಳಿಸಿ"
     },
     "attendance": {
@@ -3908,7 +3908,7 @@
       "admin": "PF ಆಡಳಿತ",
       "esiEmployer": "ESI (ಉದ್ಯೋಗದಾತ)",
       "computerGenerated": "ಇದು ಕಂಪ್ಯೂಟರ್ ರಚಿತ ವೇತನ ಚೀಟಿ, ಸಹಿ ಬೇಕಿಲ್ಲ.",
-      "estimated": "ವೇತನ ರಚನೆಯಿಂದ ಅಂದಾಜಿಸಿದ {count, plural, one {{count} ಹಿಂದಿನ ತಿಂಗಳು} other {{count} ಹಿಂದಿನ ತಿಂಗಳುಗಳು}} ಸೇರಿವೆ (Varchasv ಮೊದಲು ಪಾವತಿಸಿದ್ದು)."
+      "estimated": "ವೇತನ ರಚನೆಯಿಂದ ಅಂದಾಜಿಸಿದ {count, plural, one {{count} ಹಿಂದಿನ ತಿಂಗಳು} other {{count} ಹಿಂದಿನ ತಿಂಗಳುಗಳು}} ಸೇರಿವೆ (Manav ಮೊದಲು ಪಾವತಿಸಿದ್ದು)."
     },
     "extra": {
       "title": "ಹೆಚ್ಚುವರಿ ಗಳಿಕೆಗಳು (ಈ ತಿಂಗಳು ಮಾತ್ರ)",
@@ -4013,7 +4013,7 @@
     "verification": "ಲಭ್ಯವಿರುವ ಲೆಕ್ಕಪುಸ್ತಕಗಳು, ದಾಖಲೆಗಳು ಮತ್ತು ದಾಖಲಾತಿಗಳ ಆಧಾರದ ಮೇಲೆ ಮೇಲಿನ ಮಾಹಿತಿ ಸತ್ಯ ಮತ್ತು ಸರಿಯಾಗಿದೆ ಎಂದು ಪ್ರಮಾಣೀಕರಿಸಲಾಗಿದೆ.",
     "signature": "ತೆರಿಗೆ ಕಡಿತಕ್ಕೆ ಜವಾಬ್ದಾರರಾದ ವ್ಯಕ್ತಿಯ ಸಹಿ",
     "partA": "ಭಾಗ A (TRACESನಿಂದ) ಲಗತ್ತಿಸಬೇಕು.",
-    "missing": "{months}ರ ವೇತನ ಚೀಟಿಗಳು ಇಲ್ಲಿಲ್ಲ (Varchasv ಮೊದಲು ಪಾವತಿಸಿದ್ದು). ಸಹಿ ಮಾಡುವ ಮೊದಲು ಆ ವೇತನ ಮತ್ತು ತೆರಿಗೆ ಸೇರಿಸಿ."
+    "missing": "{months}ರ ವೇತನ ಚೀಟಿಗಳು ಇಲ್ಲಿಲ್ಲ (Manav ಮೊದಲು ಪಾವತಿಸಿದ್ದು). ಸಹಿ ಮಾಡುವ ಮೊದಲು ಆ ವೇತನ ಮತ್ತು ತೆರಿಗೆ ಸೇರಿಸಿ."
   },
   "mfg": {
     "boms": {
@@ -5981,7 +5981,7 @@
     "title": "Devices and sync",
     "subtitle": "The phones and computers that work offline for this business, when each last synced, and anything the server refused.",
     "devices": "Devices",
-    "none": "No device has signed in yet. Install the Varchasv app, sign in and it appears here.",
+    "none": "No device has signed in yet. Install the Manav app, sign in and it appears here.",
     "lastSeen": "Last synced {when}",
     "neverSeen": "never",
     "active": "Active",
@@ -8037,7 +8037,7 @@
       "reviewed": "Reviewed",
       "filed": "Filed on the portal"
     },
-    "note": "Varchasv prepares the figures. The return itself is filed by hand on the GST portal; record it here once it is filed. Nothing is sent to the portal from this screen.",
+    "note": "Manav prepares the figures. The return itself is filed by hand on the GST portal; record it here once it is filed. Nothing is sent to the portal from this screen.",
     "changed": "The books now give different figures from the ones that were reviewed. Review again before recording the filing.",
     "entries": "Figures the books cannot know",
     "entriesHint": "Type what applies this month. Leave the rest empty. These go into the return and into the Excel and JSON downloads.",

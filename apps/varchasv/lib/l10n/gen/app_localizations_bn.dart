@@ -10,10 +10,10 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
-  String get brandName => 'Varchasv';
+  String get brandName => 'Manav';
 
   @override
-  String get brandFull => 'Varchasv ERP Systems';
+  String get brandFull => 'Manav';
 
   @override
   String get brandTagline =>
@@ -1327,7 +1327,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get backupSubtitle =>
-      'আপনার ডেটা আপনারই। যখন খুশি পুরোটা ডাউনলোড করুন, Varchasv ছাড়াও খোলা যায় এমন ফাইলে।';
+      'আপনার ডেটা আপনারই। যখন খুশি পুরোটা ডাউনলোড করুন, Manav ছাড়াও খোলা যায় এমন ফাইলে।';
 
   @override
   String get backupDownload => 'সব ডাউনলোড করুন (ZIP)';
@@ -1607,7 +1607,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get inviteSignInToAccept =>
-      'গ্রহণ করতে আপনার Varchasv পাসওয়ার্ড দিন।';
+      'গ্রহণ করতে আপনার Manav পাসওয়ার্ড দিন।';
 
   @override
   String get inviteAccept => 'আমন্ত্রণ গ্রহণ করুন';
@@ -3277,7 +3277,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get appConnectSubtitle =>
-      'আপনার Varchasv অ্যাকাউন্ট দিয়ে একবার সাইন ইন করুন। তারপর অ্যাপ ইন্টারনেট ছাড়াই চলে এবং অনলাইনে থাকলে সিঙ্ক হয়।';
+      'আপনার Manav অ্যাকাউন্ট দিয়ে একবার সাইন ইন করুন। তারপর অ্যাপ ইন্টারনেট ছাড়াই চলে এবং অনলাইনে থাকলে সিঙ্ক হয়।';
 
   @override
   String get appServer => 'সার্ভারের ঠিকানা';

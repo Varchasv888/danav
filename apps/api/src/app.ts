@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { requestContext } from "./lib/requestcontext.js";
 import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
@@ -124,6 +124,17 @@ export async function buildApp({ db, logger = true, rateLimits = true, mailer }:
   // the response, written in the log, and stored on each audit entry the request makes.
   const app = Fastify({ logger, trustProxy: true, genReqId: (req) => { const h = req.headers["x-request-id"]; return typeof h === "string" && /^[\w.-]{8,64}$/.test(h) ? h : randomUUID(); } });
   app.addHook("onRequest", (req, reply, done) => { reply.header("x-request-id", req.id); requestContext.run({ requestId: req.id }, done); });
+  const desktopKey = process.env.MANAV_DESKTOP_API_KEY;
+  if (desktopKey) {
+    const expected = Buffer.from(desktopKey);
+    app.addHook("onRequest", async (req, reply) => {
+      const provided = req.headers["x-manav-internal"];
+      if (typeof provided !== "string" || Buffer.byteLength(provided) !== expected.length ||
+          !timingSafeEqual(Buffer.from(provided), expected)) {
+        return reply.code(401).send({ error: "unauthorized" });
+      }
+    });
+  }
   const mail = mailer ?? new LogMailer((m) => app.log.info(m));
   const routes: RouteInfo[] = [];
   app.decorate("routeTable", routes);
@@ -165,7 +176,7 @@ export async function buildApp({ db, logger = true, rateLimits = true, mailer }:
     const auth = token ? await loadSession(db, token) : null;
     if (auth) {
       // Populate localRole from DB (set during local-login; null for regular users).
-      auth.localRole = await getSessionLocalRole(db, auth.sessionHash);
+      if (await getSessionLocalRole(db, auth.sessionHash)) return;
     }
     req.auth = auth;
   });

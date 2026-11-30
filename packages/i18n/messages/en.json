@@ -1,7 +1,7 @@
 {
   "brand": {
-    "name": "Varchasv",
-    "full": "Varchasv ERP Systems",
+    "name": "Manav",
+    "full": "Manav",
     "tagline": "Accounts, GST, stock and payroll, online and offline, in your language."
   },
   "common": {
@@ -52,7 +52,7 @@
   "auth": {
     "loginTitle": "Sign in to your business",
     "loginSubtitle": "Welcome back.",
-    "signupTitle": "Start your business on Varchasv",
+    "signupTitle": "Start your business on Manav",
     "signupSubtitle": "Free for businesses under ₹40 lakh turnover. No card needed.",
     "email": "Email",
     "password": "Password",
@@ -66,7 +66,7 @@
     "login": "Sign in",
     "signup": "Create account",
     "logout": "Sign out",
-    "noAccount": "New to Varchasv?",
+    "noAccount": "New to Manav?",
     "haveAccount": "Already have an account?",
     "createOne": "Create an account",
     "signInInstead": "Sign in",
@@ -505,7 +505,7 @@
     "drillBad": "This backup has problems:",
     "errors": {
       "wrong_passphrase": "That passphrase does not open this file, or the file is damaged.",
-      "not_a_backup": "That is not a Varchasv locked backup.",
+      "not_a_backup": "That is not a Manav locked backup.",
       "damaged_backup": "That file is damaged and cannot be read.",
       "backup_damaged": "This backup is damaged or incomplete, so it was not restored.",
       "step_up_required": "Confirm your password to continue."
@@ -658,7 +658,7 @@
     "title": "Join {business}",
     "subtitle": "{email} has been invited as {role}.",
     "createAccount": "Create your account to accept.",
-    "signInToAccept": "Enter your Varchasv password to accept.",
+    "signInToAccept": "Enter your Manav password to accept.",
     "accept": "Accept invitation",
     "invalid": "This invitation link is invalid, already used or expired. Ask for a new one."
   },
@@ -1320,7 +1320,7 @@
   },
   "app": {
     "connectTitle": "Connect this device",
-    "connectSubtitle": "Sign in once with your Varchasv account. After that the app works without internet and syncs whenever you're online.",
+    "connectSubtitle": "Sign in once with your Manav account. After that the app works without internet and syncs whenever you're online.",
     "server": "Server address",
     "connect": "Connect",
     "connecting": "Connecting…",
@@ -3567,7 +3567,7 @@
       "otherDeductions": "Other deductions (80E, 80G…)",
       "otherIncome": "Other income",
       "previousEmployerSalary": "Salary from previous employer this year",
-      "previousEmployerTds": "TDS already deducted this year (previous employer, or before Varchasv)",
+      "previousEmployerTds": "TDS already deducted this year (previous employer, or before Manav)",
       "save": "Save declaration"
     },
     "attendance": {
@@ -3908,7 +3908,7 @@
       "admin": "PF admin",
       "esiEmployer": "ESI (employer)",
       "computerGenerated": "This is a computer-generated payslip and needs no signature.",
-      "estimated": "Includes {count, plural, one {{count} earlier month} other {{count} earlier months}} estimated from the salary structure (paid before Varchasv)."
+      "estimated": "Includes {count, plural, one {{count} earlier month} other {{count} earlier months}} estimated from the salary structure (paid before Manav)."
     },
     "extra": {
       "title": "Extra earnings (this month only)",
@@ -4013,7 +4013,7 @@
     "verification": "Certified that the information above is true and correct, based on the books of account, documents and records available.",
     "signature": "Signature of the person responsible for deducting tax",
     "partA": "Part A (from TRACES) to be attached.",
-    "missing": "No payslips here for {months} (paid before Varchasv). Add that salary and tax before signing."
+    "missing": "No payslips here for {months} (paid before Manav). Add that salary and tax before signing."
   },
   "mfg": {
     "boms": {
@@ -5981,7 +5981,7 @@
     "title": "Devices and sync",
     "subtitle": "The phones and computers that work offline for this business, when each last synced, and anything the server refused.",
     "devices": "Devices",
-    "none": "No device has signed in yet. Install the Varchasv app, sign in and it appears here.",
+    "none": "No device has signed in yet. Install the Manav app, sign in and it appears here.",
     "lastSeen": "Last synced {when}",
     "neverSeen": "never",
     "active": "Active",
@@ -8037,7 +8037,7 @@
       "reviewed": "Reviewed",
       "filed": "Filed on the portal"
     },
-    "note": "Varchasv prepares the figures. The return itself is filed by hand on the GST portal; record it here once it is filed. Nothing is sent to the portal from this screen.",
+    "note": "Manav prepares the figures. The return itself is filed by hand on the GST portal; record it here once it is filed. Nothing is sent to the portal from this screen.",
     "changed": "The books now give different figures from the ones that were reviewed. Review again before recording the filing.",
     "entries": "Figures the books cannot know",
     "entriesHint": "Type what applies this month. Leave the rest empty. These go into the return and into the Excel and JSON downloads.",
