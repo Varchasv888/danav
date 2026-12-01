@@ -12,12 +12,13 @@ import { setTimeout as wait } from "node:timers/promises";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const data = process.argv[2];
+const prepare = process.argv[3] === "--prepare";
 if (!data || !path.isAbsolute(data)) throw new Error("A private, absolute data directory is required.");
 const cluster = path.join(data, "postgres");
 const backups = path.join(data, "backups");
 const logs = path.join(data, "logs");
 const pg = (command) => path.join(root, "postgres", "bin", command + ".exe");
-const shellExe = process.env.MANAV_SHELL_EXE;
+const shellExe = process.env.MANAV_SHELL_EXE ?? path.join(root, "..", "manav.exe");
 const windows = process.env.SystemRoot ?? "C:\\Windows";
 const node = process.execPath;
 const appRole = "varchasv_app";
@@ -223,10 +224,7 @@ async function restoreToNewDatabase(name) {
   return { restoredDatabase: target };
 }
 
-async function migrate() {
-  const version = (await readFile(path.join(root, "build-id.txt"), "utf8")).trim();
-  const previous = await readFile(schemaMarker, "utf8").catch(() => "");
-  if (previous === version) return;
+async function migrate(version) {
   if (await sql("select to_regclass('public.users') is not null;") === "t") await backup("upgrade");
   await run(node, [path.join(root, "api", "migrate.mjs")], {
     env: { DATABASE_OWNER_URL: dbUrl(owner) }, timeout: 120000,
@@ -245,11 +243,11 @@ function startNode(entry, env, ipc = false) {
 }
 
 async function reached(url, child, headers = {}) {
-  const until = Date.now() + 45000;
-  while (!stopping && Date.now() < until) {
+  const started = performance.now();
+  while (!stopping && performance.now() - started < 45000) {
     if (child.exitCode !== null || child.signalCode !== null || !child.pid) break;
     if (await healthy(url, headers)) return;
-    await wait(400);
+    await wait(performance.now() - started < 4000 ? 100 : 400);
   }
   throw new Error("Service failed readiness: " + new URL(url).pathname);
 }
@@ -382,6 +380,7 @@ async function startControl() {
 }
 
 async function cleanup() {
+  if (prepare && !logStream) return;
   if (task) await Promise.race([task.catch(() => {}), wait(9000)]);
   control?.close();
   lan?.close();
@@ -394,9 +393,11 @@ async function cleanup() {
 }
 
 function requestStop() { stopping = true; }
-process.stdin.on("data", requestStop);
-process.stdin.on("end", requestStop);
-process.stdin.resume();
+if (!prepare) {
+  process.stdin.on("data", requestStop);
+  process.stdin.on("end", requestStop);
+  process.stdin.resume();
+}
 process.on("SIGTERM", requestStop);
 process.on("SIGINT", requestStop);
 
@@ -405,6 +406,7 @@ async function publishRuntime() {
 }
 
 async function main() {
+  if (prepare && await exists(path.join(cluster, "PG_VERSION"))) return;
   await Promise.all([mkdir(logs, { recursive: true }), mkdir(backups, { recursive: true })]);
   const logFile = path.join(logs, "supervisor.log");
   if ((await stat(logFile).catch(() => null))?.size > 1024 * 1024) {
@@ -412,7 +414,28 @@ async function main() {
   }
   logStream = createWriteStream(logFile, { flags: "a" });
   logStream.on("error", () => {});
+  const version = (await readFile(path.join(root, "build-id.txt"), "utf8")).trim();
+  if (!version) throw new Error("The Manav runtime build ID is missing.");
   secrets = await loadSecrets();
+  if (prepare) {
+    dbPort = await newPort();
+    await startDatabase();
+    await migrate(version);
+    const ports = new Set([dbPort]);
+    while (ports.size < 3) ports.add(await newPort());
+    [, webPort, apiPort] = ports;
+    await startControl();
+    await startApps();
+    for (const screen of ["/signup", "/login"]) {
+      const response = await fetch(local(webPort) + screen, { signal: AbortSignal.timeout(20000) });
+      if (!response.ok) throw new Error("Could not prepare the Manav startup page.");
+      await response.text();
+    }
+    await stopApps();
+    await stopDatabase();
+    tell({ prepared: true });
+    return;
+  }
   lanSettings = await lanConfig(data);
   backupSchedule = await readFile(path.join(data, "backup-enabled.txt"), "utf8").catch(() => "true") !== "false";
   const previousBackup = (await readdir(backups)).filter((name) => name.endsWith(".dump.json")).sort().at(-1);
@@ -426,17 +449,33 @@ async function main() {
   while (ports.size < 3) ports.add(await newPort());
   [, dbPort, apiPort] = ports;
   const started = performance.now();
-  await startDatabase();
-  if (stopping) return;
-  const databaseReady = performance.now();
-  await migrate();
-  const schemaReady = performance.now();
-  await startControl();
-  const setup = await sql("select exists(select 1 from users);") === "f";
-  await startApps();
-  note("Startup ms: database=" + Math.round(databaseReady - started) +
-    " schema=" + Math.round(schemaReady - databaseReady) +
-    " services=" + Math.round(performance.now() - schemaReady));
+  const dbReady = async () => {
+    await startDatabase();
+    note("PostgreSQL ready ms: " + Math.round(performance.now() - started));
+    return await sql("select exists(select 1 from users);") === "f";
+  };
+  let setup;
+  try {
+    const currentSchema = await readFile(schemaMarker, "utf8").catch(() => "") === version &&
+      await exists(path.join(cluster, "PG_VERSION"));
+    if (currentSchema) {
+      // Existing schema allows HTTP processes to start while PostgreSQL acquires its listener.
+      const appReady = startControl().then(startApps);
+      const [database, services] = await Promise.allSettled([dbReady(), appReady]);
+      if (database.status === "rejected") throw database.reason;
+      if (services.status === "rejected") throw services.reason;
+      setup = database.value;
+    } else {
+      await startDatabase();
+      if (stopping) return;
+      await migrate(version);
+      setup = await sql("select exists(select 1 from users);") === "f";
+      await startControl();
+      await startApps();
+    }
+  } finally {
+    note("Startup processes settled ms: " + Math.round(performance.now() - started));
+  }
   lan = await startLan(lanSettings, webPort);
   stage = "ready";
   const url = local(webPort) + (setup ? "/signup#setup=" + setupKey : "/login");
