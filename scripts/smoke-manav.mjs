@@ -58,6 +58,18 @@ try {
     method: "POST", headers: { "content-type": "application/json", origin }, body: "{}",
   });
   assert.equal(blockedSetup.status, 403);
+  const invalidSetup = await fetch(origin + "/api/auth/signup", {
+    method: "POST", headers: { "content-type": "application/json", origin },
+    body: JSON.stringify({
+      name: "Disposable Owner", email, password, businessName: "Manav Disposable Baseline",
+      desktopSetupKey: key, locale: "en-u-nu-latn", stateCode: "00", industry: "tiles",
+    }),
+  });
+  assert.equal(invalidSetup.status, 400);
+  const { issues } = await invalidSetup.json();
+  assert.deepEqual(issues.map(({ path }) => path), ["stateCode"],
+    "The formatted locale from released setup screens must be accepted.");
+  report.push("Owner setup accepts English with the browser's Latin-digit locale extension.");
   await command(process.execPath, ["--import", "tsx", "apps/api/scripts/seed-demo.ts",
     "--url", origin + "/api", "--email", email, "--business", "Manav Disposable Baseline", "--years", "0"],
     { MANAV_SMOKE_SETUP_KEY: key, DEV_DEMO_PASSWORD: password });
