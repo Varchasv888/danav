@@ -4,7 +4,7 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import { tables, tenantsForUser, withTenant, type Db } from "@varchasv/db";
 import { isValidStateCode } from "@varchasv/domain";
-import { READY_LOCALES } from "@varchasv/i18n/locales";
+import { READY_LOCALES, baseLocale, withLatinDigits } from "@varchasv/i18n/locales";
 import { env, secureCookies } from "../env.js";
 import { audit } from "../lib/audit.js";
 import { grantStepUp } from "../lib/stepup.js";
@@ -25,7 +25,11 @@ const SignupBody = z.object({
   stateCode: z.string().refine(isValidStateCode, "invalid_state"),
   gstin: z.string().trim().max(15).optional().transform((v) => (v ? v : undefined)),
   industry: z.enum(["tiles", "general", "apparel", "trading", "manufacturing", "retail", "services"]).optional(),
-  locale: Locale.optional(),
+  // Previously released webviews send the display locale with the Latin-digit extension.
+  locale: z.string().transform((value) => {
+    const code = baseLocale(value);
+    return value === withLatinDigits(code) ? code : value;
+  }).pipe(Locale).optional(),
   booksFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "invalid_date").optional(),
 });
 
