@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { GST_STATES, validateGstin, devanagari } from "@varchasv/domain";
+import { GST_STATES, devanagari } from "@varchasv/domain";
 import { PasswordInput } from "@/components/PasswordInput";
 import { Alert, Button, Field, Input, Select } from "@/components/ui";
 import { ApiError, api } from "@/lib/client-api";
@@ -19,21 +19,11 @@ export default function SignupPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [stateCode, setStateCode] = useState("27");
-  const [gstin, setGstin] = useState("");
 
   const errorText = (code: string) => (t.has(`auth.errors.${code}`) ? t(`auth.errors.${code}`) : t("auth.errors.generic"));
 
-  // Checked locally as the user types, with the same rules the server applies.
-  const gstinProblem = (() => {
-    if (!gstin.trim()) return null;
-    const g = validateGstin(gstin);
-    if (!g.valid) return gstin.trim().length < 15 ? null : errorText(`gstin_${g.error}`);
-    return g.stateCode !== stateCode ? errorText("gstin_state_mismatch") : null;
-  })();
-
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (gstinProblem) return;
     const f = new FormData(e.currentTarget);
     setBusy(true);
     setError(null);
@@ -43,7 +33,7 @@ export default function SignupPage() {
         body: {
           name: f.get("name"), email: f.get("email"), password: f.get("password"), businessName: f.get("businessName"),
           desktopSetupKey: new URLSearchParams(window.location.hash.slice(1)).get("setup") ?? undefined,
-          stateCode, gstin: gstin.trim() || undefined, industry: f.get("industry"), locale,
+          stateCode, industry: f.get("industry"), locale,
         },
       });
       router.replace("/dashboard");
@@ -91,10 +81,7 @@ export default function SignupPage() {
             </Select>
           </Field>
         </div>
-        <Field label={<>{t("auth.gstin")} <span className="font-normal text-muted">({t("common.optional")})</span></>} htmlFor="gstin" hint={t("auth.gstinHint")} error={gstinProblem}>
-          <Input id="gstin" value={gstin} onChange={(e) => setGstin(e.target.value.toUpperCase())} maxLength={15} placeholder="27AAPFU0939F1ZV" aria-invalid={!!gstinProblem} className="uppercase tracking-wider" />
-        </Field>
-        <Button type="submit" disabled={busy || !!gstinProblem} className="mt-2">{t("auth.signup")}</Button>
+        <Button type="submit" disabled={busy} className="mt-2">{t("auth.signup")}</Button>
       </form>
       <p className="mt-6 text-sm text-muted">
         {t("auth.haveAccount")} <Link href="/login" className="font-medium text-primary hover:underline">{t("auth.signInInstead")}</Link>

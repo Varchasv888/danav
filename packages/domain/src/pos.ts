@@ -1,5 +1,6 @@
 import { D, dec, money, round2, type Dec, type DecimalInput } from "./money.js";
 import { isGstSlab, slabRate, slabRateInclusive } from "./slab.js";
+import { taxFreePosBill } from "./tax-free-pos.js";
 
 /**
  * Point-of-sale bill for a walk-in (B2C, same state) sale. Shop prices (MRP) usually include GST,
@@ -15,6 +16,7 @@ export interface PosLineInput {
 }
 export interface PosOptions {
   inclusive: boolean;
+  taxFreePricing?: boolean;
   /** Bill date (YYYY-MM-DD), for price-based GST rules. Defaults to the rule in force now. */
   date?: string;
   billDiscount?: DecimalInput;
@@ -32,6 +34,14 @@ function slabbed(l: PosLineInput, amount: Dec, o: PosOptions): DecimalInput {
 }
 
 export function posBill(lines: PosLineInput[], o: PosOptions) {
+  if (o.taxFreePricing) {
+    const bill = taxFreePosBill(lines, o);
+    const noTax = { cgst: "0.00", sgst: "0.00", cess: "0.00" };
+    return {
+      ...noTax, taxable: bill.net, total: bill.total, roundOff: bill.roundOff, discount: bill.billDiscount, taxByRate: [],
+      lines: bill.lines.map((line) => ({ ...line, ...noTax, gstRate: "0", price: money(line.price), taxable: line.total })),
+    };
+  }
   if (!lines.length) throw new Error("no_lines");
   const amounts = lines.map((l) => {
     const a = dec(l.qty).times(l.price).minus(l.discount ?? 0);

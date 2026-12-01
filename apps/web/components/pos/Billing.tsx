@@ -202,7 +202,7 @@ export function Billing({ terminals, items: allItems, settings, customers, vouch
                     </Select>
                   ) : null}
                 </div>
-                <CartTable lines={cart} items={items} onChange={setCart} salesmen={salesmen} rateEditable={!!settings.allowRateChange || canOverride} />
+                <CartTable lines={cart} items={items} onChange={setCart} salesmen={salesmen} rateEditable={!!settings.allowRateChange || canOverride} taxFreePricing={settings.taxFreePricing === true} />
                 <div className="flex flex-col gap-2 border-t border-border bg-surface-3 px-3 py-2.5">
                   <HeldBills terminalId={terminal.id} cart={cart}
                     onResume={(h) => { reset(); setCart(h.lines); setResumed({ ...(h.customerPhone ? { phone: h.customerPhone } : {}), ...(h.customerName ? { name: h.customerName } : {}) }); }}

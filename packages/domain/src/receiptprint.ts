@@ -10,6 +10,7 @@ export interface ReceiptLineData {
   mrp?: string | null; size?: string | null; colour?: string | null; batchNo?: string | null; expiry?: string | null; model?: string | null; serials?: string[] | null;
 }
 export interface ReceiptData {
+  taxFreePricing?: boolean;
   number: string; createdAt: string; status: string; customerName: string | null; customerPhone: string | null; discount: string; roundOff: string; total: string; change: string;
   taxable: string; cgst: string; sgst: string; igst?: string; cess: string;
   payments: { mode: string; amount: string; reference?: string }[];
@@ -78,7 +79,7 @@ const money = (v: DecimalInput, pf: Record<string, boolean | string>) => {
  */
 export function receiptLines(r: ReceiptData, pf: Record<string, boolean | string>, chars: number, labels: Partial<ReceiptLabels> = {}): Styled[] {
   const L = { ...ENGLISH, ...labels };
-  const on = (k: string) => pf[`thermal.${k}`] === true;
+  const on = (k: string) => pf[`thermal.${k}`] === true && (!r.taxFreePricing || !["showGstin", "showHsn", "showTaxTable"].includes(k));
   const txt = (k: string) => String(pf[`thermal.${k}`] ?? "").trim();
   const theme = String(pf["thermal.theme"]);
   const W = chars;
@@ -97,7 +98,7 @@ export function receiptLines(r: ReceiptData, pf: Record<string, boolean | string
   if (on("showPhone") && txt("phoneText")) add(`${L.phone}: ${txt("phoneText")}`, { align: "center" });
   if (on("showEmail") && txt("emailText")) add(txt("emailText"), { align: "center" });
   if (on("showGstin") && gstin) add(`GSTIN ${gstin}`, { align: "center" });
-  add(r.title ?? (r.branch?.gstin ? L.taxInvoice : L.billOfSupply), { align: "center", bold: true });
+  add(r.title ?? (!r.taxFreePricing && r.branch?.gstin ? L.taxInvoice : L.billOfSupply), { align: "center", bold: true });
   rule();
   const when = new Date(r.createdAt);
   const stamp = r.dateOnly ? when.toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }) : when.toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Kolkata" });
@@ -130,7 +131,10 @@ export function receiptLines(r: ReceiptData, pf: Record<string, boolean | string
     if (s) add(`  ${s}`);
     if (theme === "theme1" && dec(l.discount ?? 0).gt(0)) raw(justify(`  ${L.discount}`, `-${m(l.discount!)}`, W));
     if (theme === "theme4" && dec(l.discount ?? 0).gt(0)) { raw(justify(`  ${L.discount}(${pct(l)}%)`, `-${m(l.discount!)}`, W)); raw(justify(`  ${L.final}`, m(l.total), W)); }
-    if (theme === "theme5") raw(justify(`  ${m(l.discount ?? "0")}(${pct(l)}%) ${m(dec(l.total).minus(l.taxable ?? 0))}(${Number(l.gstRate ?? 0)}%)`, m(l.total), W));
+    if (theme === "theme5") {
+      const tax = r.taxFreePricing ? "" : ` ${m(dec(l.total).minus(l.taxable ?? 0))}(${Number(l.gstRate ?? 0)}%)`;
+      raw(justify(`  ${m(l.discount ?? "0")}(${pct(l)}%)${tax}`, m(l.total), W));
+    }
   });
   rule();
   const totalQty = r.lines.reduce((s, l) => s.plus(l.qty), dec(0));

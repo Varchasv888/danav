@@ -34,13 +34,3 @@ export function taxFreeInvoiceTotals(
     total: rounded.rounded,
   };
 }
-
-/** Requires an authoritative effective rate. A nominal slab is insufficient for quantity-dependent pricing. */
-export function preTaxCataloguePrice(price: DecimalInput, effectiveRate: DecimalInput) {
-  const amount = dec(price);
-  const rate = dec(effectiveRate);
-  if (!amount.isFinite() || amount.isNegative() || !rate.isFinite() || rate.isNegative()) {
-    throw new Error("invalid legacy price or effective tax rate");
-  }
-  return amount.times(100).div(dec(100).plus(rate)).toFixed(4);
-}

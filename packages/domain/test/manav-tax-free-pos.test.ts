@@ -12,6 +12,14 @@ describe("Manav tax-free counter", () => {
       .toMatchObject({ cash: "60.00", upi: "40.00", change: "0.00" });
   });
 
+  it("ignores catalogue rates and slabs in fresh Manav counter pricing", () => {
+    const bill = posBill([{ qty: 2, price: "118", gstRate: "18", cessRate: "12", gstSlab: "apparel", discount: "5.20" }],
+      { taxFreePricing: true, inclusive: false, billDiscount: "10.25" });
+    expect(bill).toMatchObject({ taxable: "220.55", total: "221.00", roundOff: "0.45",
+      cgst: "0.00", sgst: "0.00", cess: "0.00", taxByRate: [] });
+    expect(bill.lines[0]).toMatchObject({ gstRate: "0", discount: "15.45", total: "220.55" });
+  });
+
   it("keeps every discounted line within its price even for a tiny bill", () => {
     const lines = Array.from({ length: 4 }, () => ({ qty: 1, price: "0.01" }));
     const bill = taxFreePosBill(lines, { billDiscount: "0.02", roundOff: false });

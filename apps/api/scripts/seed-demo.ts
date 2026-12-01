@@ -483,6 +483,7 @@ try {
   const terminal = (await post("/pos/terminals", { name: "Dadar showroom counter", warehouseId: showroom })).id;
   await post("/pos/sessions", { terminalId: terminal, openingCash: "5000" });
   const { applySchemes, businessDate, posBill } = await import("@varchasv/domain");
+  const { taxFreePricing } = await get<{ taxFreePricing?: boolean }>("/pos/settings");
   const offers = await get("/pos/schemes");
   const today = businessDate();
   const counterSales: string[] = [];
@@ -491,7 +492,7 @@ try {
     const lines = [...new Set([pick(all), ...(rnd() > 0.4 ? [pick(shirts), pick(shirts)] : []), ...(rnd() > 0.6 ? [pick(kurtas)] : [])])].map((x) => ({ itemId: x.id, qty: "1", price: Number(x.saleRate) }));
     // The counter works out the same figures as the server: schemes, then GST taken out of the price.
     const got = applySchemes(lines.map((l) => ({ itemId: l.itemId, qty: l.qty, price: String(l.price) })), offers, today);
-    const bill = posBill(lines.map((l, i) => ({ qty: l.qty, price: l.price, gstRate: "5", discount: got.discounts[i], gstSlab: "apparel", slabPieces: 1 })), { inclusive: true, date: today });
+    const bill = posBill(lines.map((l, i) => ({ qty: l.qty, price: l.price, gstRate: "5", discount: got.discounts[i], gstSlab: "apparel", slabPieces: 1 })), { inclusive: !taxFreePricing, taxFreePricing, date: today });
     const mode = pick(["cash", "upi", "upi", "card"]);
     const r = await post("/pos/bills", {
       terminalId: terminal, salesmanId: pick(floorStaff), ...(n % 3 === 0 ? { customerPhone: `98${between(10000000, 99999999)}`, customerName: pick(["Rohan Mehta", "Sneha Iyer", "Imran Khan", "Kavya Nair"]) } : {}),
@@ -504,7 +505,7 @@ try {
   const swap = await post("/pos/returns", { billId: sold.id, terminalId: terminal, refundMode: "voucher", lines: [{ lineId: sold.lines[0].id, qty: "1", reason: "size", grade: "A" }] });
   const credit = Number(swap.total);
   const other = all.find((x) => Number(x.saleRate) >= credit && x.id !== sold.lines[0].itemId)!;
-  const exchange = posBill([{ qty: "1", price: other.saleRate, gstRate: "5", discount: applySchemes([{ itemId: other.id, qty: "1", price: other.saleRate }], offers, today).discounts[0], gstSlab: "apparel" }], { inclusive: true, date: today });
+  const exchange = posBill([{ qty: "1", price: other.saleRate, gstRate: "5", discount: applySchemes([{ itemId: other.id, qty: "1", price: other.saleRate }], offers, today).discounts[0], gstSlab: "apparel" }], { inclusive: !taxFreePricing, taxFreePricing, date: today });
   const due = (Number(exchange.total) - credit).toFixed(2);
   await post("/pos/bills", {
     terminalId: terminal, lines: [{ itemId: other.id, qty: "1" }], giftVouchers: [{ code: swap.voucherCode, amount: Math.min(credit, Number(exchange.total)).toFixed(2) }],
@@ -516,7 +517,7 @@ try {
   const { returnCredit } = await import("@varchasv/domain");
   const backCredit = Number(returnCredit([{ line: back, qty: "1" }]).refund);
   const swapTo = v(trousers, "Navy", "34");
-  const swapBill = posBill([{ qty: "1", price: swapTo.saleRate, gstRate: "5", discount: applySchemes([{ itemId: swapTo.id, qty: "1", price: swapTo.saleRate }], offers, today).discounts[0], gstSlab: "apparel" }], { inclusive: true, date: today });
+  const swapBill = posBill([{ qty: "1", price: swapTo.saleRate, gstRate: "5", discount: applySchemes([{ itemId: swapTo.id, qty: "1", price: swapTo.saleRate }], offers, today).discounts[0], gstSlab: "apparel" }], { inclusive: !taxFreePricing, taxFreePricing, date: today });
   const swapDue = Math.max(0, Number(swapBill.total) - backCredit).toFixed(2);
   await post("/pos/bills", {
     terminalId: terminal, salesmanId: floorStaff[1], lines: [{ itemId: swapTo.id, qty: "1" }],

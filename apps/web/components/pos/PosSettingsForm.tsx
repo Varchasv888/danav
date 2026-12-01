@@ -54,7 +54,7 @@ export function PosSettingsForm({ settings, canEdit }: { settings: PosSettings; 
     <Card>
       <form onSubmit={save} className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <div className="flex flex-col gap-3 md:col-span-2 xl:col-span-4">
-          {check("pricesIncludeTax", t("pos.settings.pricesIncludeTax"), settings.pricesIncludeTax)}
+          {settings.taxFreePricing ? null : check("pricesIncludeTax", t("pos.settings.pricesIncludeTax"), settings.pricesIncludeTax)}
         </div>
         <div className="md:col-span-2 xl:col-span-4">
           <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={loyalty} onChange={(e) => setLoyalty(e.target.checked)} disabled={!canEdit} className="size-4 accent-[var(--primary)]" />{t("pos.settings.loyaltyEnabled")}</label>

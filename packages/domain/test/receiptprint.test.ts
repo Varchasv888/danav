@@ -21,6 +21,15 @@ describe("receipt text", () => {
     }
     expect(receiptLines(bill, pf(), 48).some((l) => l.text.includes("Rs."))).toBe(true);
   });
+  it("omits tax headings, identifiers, and line tax on fresh Manav counter receipts", () => {
+    const options = pf({ "thermal.theme": "theme5", "thermal.showGstin": true,
+      "thermal.gstinText": "18AAAAA0000A1Z5", "thermal.showHsn": true, "thermal.showTaxTable": true });
+    const text = receiptLines({ ...bill, taxFreePricing: true }, options, 48).map((l) => l.text).join("\n");
+    expect(text).toContain("Cash memo");
+    expect(text).toContain("5,250.00");
+    expect(text).not.toMatch(/GST|HSN|Tax invoice|\(5%\)/i);
+  });
+
   it("follows the options: batch, model, serials, the total and what is left out", () => {
     const text = (o: Record<string, boolean | string>) => receiptLines(bill, pf(o), 48).map((l) => l.text).join("\n");
     expect(text({})).toContain("Batch B-204");

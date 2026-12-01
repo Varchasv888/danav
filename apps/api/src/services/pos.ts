@@ -46,6 +46,7 @@ type Terminal = typeof tables.posTerminals.$inferSelect;
 const POS_ACCOUNTS = ["cash", "upi_clearing", "card_clearing", "gift_vouchers", "sales", "sales_returns", "output_cgst", "output_sgst", "output_utgst", "output_cess", "round_off", "cash_short_excess"];
 const posError = (e: unknown): never => { throw badRequest(e instanceof Error ? e.message : "invalid_bill"); };
 const today = () => businessDate();
+export const freshManavPos = () => Boolean(process.env.MANAV_DESKTOP_API_KEY);
 
 export const terminalSeries = (t: Pick<Terminal, "code">) => ({ docType: `pos_${t.code}`, name: `POS bills ${t.code}`, pattern: `${t.code}/{FY}/{SEQ:5}` });
 
@@ -67,7 +68,7 @@ export async function posSettings(tx: Tx, companyId: string) {
 export async function savePosSettings(tx: Tx, actor: Actor, input: Partial<Omit<typeof tables.posSettings.$inferInsert, "companyId" | "tenantId">>) {
   const company = await resolveCompany(tx);
   const { companyId: _c, ...current } = await posSettings(tx, company.id) as typeof tables.posSettings.$inferSelect;
-  const values = { ...current, ...input, tenantId: actor.tenantId };
+  const values = { ...current, ...input, tenantId: actor.tenantId, ...(freshManavPos() ? { pricesIncludeTax: false } : {}) };
   const [row] = await tx.insert(tables.posSettings).values({ companyId: company.id, ...values })
     .onConflictDoUpdate({ target: tables.posSettings.companyId, set: values }).returning();
   await audit(tx, { tenantId: actor.tenantId, userId: actor.userId, action: "update", entity: "pos_settings", entityId: company.id, after: input, ip: actor.ip });
@@ -236,17 +237,19 @@ export async function createBill(tx: Tx, actor: Actor, input: BillInput) {
   const t = await loadTerminal(tx, input.terminalId);
   const company = await resolveCompany(tx, t.companyId);
   const settings = await posSettings(tx, company.id);
+  const taxFreePricing = freshManavPos();
   const date = input.date ?? today();
   let sessionId: string | null = null;
   if (t.deviceId) {
     if (!input.deviceId || input.deviceId !== t.deviceId) throw badRequest("terminal_on_other_device");
+    if (taxFreePricing) throw badRequest("online_only");
     if (!input.number) throw badRequest("number_required");
   } else {
     const [s] = await tx.select().from(tables.posSessions).where(and(eq(tables.posSessions.terminalId, t.id), eq(tables.posSessions.status, "open")));
     if (!s || (input.sessionId && input.sessionId !== s.id)) throw conflict("session_not_open");
     sessionId = s.id;
   }
-  await assertGstr1Open(tx, company.id, date);
+  if (!taxFreePricing) await assertGstr1Open(tx, company.id, date);
   assertPeriodOpen(await fiscalYearForDate(tx, actor.tenantId, company, date), date);
   if (!input.lines.length) throw badRequest("no_lines");
   const its = await tx.select().from(tables.items).where(inArray(tables.items.id, [...new Set(input.lines.map((l) => l.itemId))]));
@@ -295,11 +298,11 @@ export async function createBill(tx: Tx, actor: Actor, input: BillInput) {
   // Store schemes on the lines without a discount of their own.
   const resolved = await resolvedSchemes(tx, company.id, await branchOfWarehouse(tx, t.warehouseId));
   const usable = t.deviceId ? resolved.filter((x) => !x.confirmBeforeApply) : schemesAllowed(resolved, { giftVouchers: !!input.giftVouchers?.length, customerDiscount: !!(input.couponCode || input.cardNumber), confirmed: input.confirmedSchemes ?? [] });
-  const offers = applySchemes(lines.map((l) => ({ itemId: l.it.id, qty: l.qty, price: l.price, discount: l.discount, taxRate: l.gstRate })), usable, date, t.deviceId ? undefined : businessTime(), { pricesIncludeTax: settings.pricesIncludeTax });
+  const offers = applySchemes(lines.map((l) => ({ itemId: l.it.id, qty: l.qty, price: l.price, discount: l.discount, taxRate: taxFreePricing ? "0" : l.gstRate })), usable, date, t.deviceId ? undefined : businessTime(), { pricesIncludeTax: !taxFreePricing && settings.pricesIncludeTax });
   // An offer on a line that already had a discount adds to it.
   lines.forEach((l, i) => { if (dec(offers.discounts[i]!).gt(0)) l.discount = money(dec(l.discount).plus(offers.discounts[i]!)); });
   const schemesApplied = [...(input.schemes ?? []).map((s) => ({ schemeId: s.schemeId, name: s.name, discount: money(s.discount) })), ...offers.applied.map((a) => (resolved.find((x) => x.id === a.schemeId)?.allowReturns === false ? { ...a, noReturns: true } : a))];
-  const opts = { inclusive: settings.pricesIncludeTax, billDiscount: input.billDiscount ?? "0", date };
+  const opts = { inclusive: !taxFreePricing && settings.pricesIncludeTax, taxFreePricing, billDiscount: input.billDiscount ?? "0", date };
   const priced = lines.map((l) => ({ qty: l.qty, price: l.price, gstRate: l.gstRate, cessRate: l.cessRate, discount: l.discount, gstSlab: l.it.gstSlab, slabPieces: l.it.slabPieces }));
 
   // Discount card, then coupon: price reductions on the bill (after schemes and any bill discount).
@@ -407,7 +410,7 @@ export async function createBill(tx: Tx, actor: Actor, input: BillInput) {
   const [row] = await tx.insert(tables.posBills).values({
     ...(input.id ? { id: input.id } : {}), tenantId: actor.tenantId, companyId: company.id, terminalId: t.id, sessionId, number, date,
     customerPhone: input.customerPhone ?? null, customerName: input.customerName ?? null, customerAccountId: input.customerAccountId ?? null,
-    pricesIncludeTax: settings.pricesIncludeTax, taxable: b.taxable, cgst: b.cgst, sgst: b.sgst, cess: b.cess, discount: b.discount,
+    pricesIncludeTax: opts.inclusive, taxable: b.taxable, cgst: b.cgst, sgst: b.sgst, cess: b.cess, discount: b.discount,
     roundOff: b.roundOff, total: b.total, payments: input.payments.map((p) => ({ mode: p.mode, amount: money(p.amount), ...(p.reference ? { reference: p.reference } : {}) })),
     change: pay!.change, taxByRate: b.taxByRate, schemes: schemesApplied, promos, loyaltyEarned: earned, loyaltyRedeemed: redeem, voucherId: voucher.id,
     source: t.deviceId ? "device" : "web", billedAt: believableTime(input.billedAt), mismatch, overrides, returnId: exchange?.id ?? null, createdBy: actor.userId,
@@ -423,8 +426,8 @@ export async function createBill(tx: Tx, actor: Actor, input: BillInput) {
     return list.gt(0) && paidGross.gt(0) ? money(list.times(taxable).div(paidGross)) : "0.00";
   };
   await tx.insert(tables.posBillLines).values(lines.map((l, i) => ({
-    tenantId: actor.tenantId, billId: row!.id, lineNo: i + 1, itemId: l.it.id, name: l.it.name, hsn: l.it.hsn, qty: dec(l.qty).toFixed(4), price: money(l.price),
-    gstRate: b.lines[i]!.gstRate, cessRate: l.cessRate, discount: b.lines[i]!.discount, taxable: b.lines[i]!.taxable, cgst: b.lines[i]!.cgst, sgst: b.lines[i]!.sgst, cess: b.lines[i]!.cess, total: b.lines[i]!.total,
+    tenantId: actor.tenantId, billId: row!.id, lineNo: i + 1, itemId: l.it.id, name: l.it.name, hsn: taxFreePricing ? null : l.it.hsn, qty: dec(l.qty).toFixed(4), price: money(l.price),
+    gstRate: b.lines[i]!.gstRate, cessRate: taxFreePricing ? "0" : l.cessRate, discount: b.lines[i]!.discount, taxable: b.lines[i]!.taxable, cgst: b.lines[i]!.cgst, sgst: b.lines[i]!.sgst, cess: b.lines[i]!.cess, total: b.lines[i]!.total,
     salesmanId: salesmen[i], helperId: helpers[i], commissionAdj: commissionAdj(i), serials: lines[i]!.serials,
   })));
   // Pieces tracked by serial leave stock by name: each must be in this store, and the count must match the quantity.
@@ -464,7 +467,7 @@ export async function voidBill(tx: Tx, actor: Actor, id: string, reason: string)
     const [s] = await tx.select().from(tables.posSessions).where(eq(tables.posSessions.id, b.sessionId));
     if (s?.status !== "open") throw conflict("session_closed");
   }
-  await assertGstr1Open(tx, b.companyId, b.date);
+  if (!freshManavPos()) await assertGstr1Open(tx, b.companyId, b.date);
   if (b.voucherId) await cancelVoucher(tx, actor, b.voucherId, reason);
   await reverseMoves(tx, "pos_bill", id);
   await restoreBillSerials(tx, id);
@@ -505,8 +508,8 @@ export async function getBill(tx: Tx, id: string, scope?: WarehouseScope) {
   const [original] = ret ? await tx.select({ number: tables.posBills.number }).from(tables.posBills).where(eq(tables.posBills.id, ret.billId)) : [];
   const member = b.customerPhone ? (await tx.select().from(tables.loyaltyMembers).where(and(eq(tables.loyaltyMembers.companyId, company.id), eq(tables.loyaltyMembers.phone, b.customerPhone))))[0] : undefined;
   return {
-    ...b, lines, terminal: terminal ? { code: terminal.code, name: terminal.name } : null, footer: settings.receiptFooter,
-    company: { name: company.legalName ?? company.name }, branch: branch ? { gstin: branch.gstin, address: branch.address, stateCode: branch.stateCode } : null,
+    ...b, lines, ...(freshManavPos() ? { taxFreePricing: true } : {}), terminal: terminal ? { code: terminal.code, name: terminal.name } : null, footer: settings.receiptFooter,
+    company: { name: company.legalName ?? company.name }, branch: branch ? { gstin: freshManavPos() ? null : branch.gstin, address: branch.address, stateCode: branch.stateCode } : null,
     loyaltyBalance: member?.points ?? null,
     exchange: ret ? {
       number: ret.number, against: original?.number ?? null, total: ret.total,
@@ -589,7 +592,7 @@ export async function createPosReturn(tx: Tx, actor: Actor, input: ReturnInput) 
   if (!session) throw conflict("session_not_open");
   const company = await resolveCompany(tx, bill.companyId);
   const date = today();
-  await assertGstr1Open(tx, company.id, date);
+  if (!freshManavPos()) await assertGstr1Open(tx, company.id, date);
   assertPeriodOpen(await fiscalYearForDate(tx, actor.tenantId, company, date), date);
 
   const billLines = await tx.select().from(tables.posBillLines).where(eq(tables.posBillLines.billId, bill.id)).for("update");

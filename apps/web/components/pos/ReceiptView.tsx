@@ -6,6 +6,7 @@ import { ReceiptPaper, type Paper } from "./ReceiptPaper";
 import { DirectPrint } from "./DirectPrint";
 
 export interface Receipt {
+  taxFreePricing?: boolean;
   id: string; number: string; date: string; createdAt: string; status: string; customerPhone: string | null; customerName: string | null;
   taxable: string; cgst: string; sgst: string; cess: string; discount: string; roundOff: string; total: string; change: string;
   payments: { mode: string; amount: string; reference?: string }[];
@@ -28,7 +29,7 @@ export interface Receipt {
  */
 export async function ReceiptView({ r, paper = "68", picker = true, prefs, preview, direct }: { r: Receipt; paper?: Paper; picker?: boolean; prefs?: Record<string, boolean | string> | undefined; preview?: boolean; direct?: string }) {
   const pf = resolvePreferences(prefs);
-  const on = (k: string) => pf[`thermal.${k}`] === true;
+  const on = (k: string) => pf[`thermal.${k}`] === true && (!r.taxFreePricing || !["showGstin", "showHsn", "showTaxTable"].includes(k));
   const txt = (k: string) => String(pf[`thermal.${k}`] ?? "").trim();
   const theme = String(pf["thermal.theme"]);
   const extraLines = Number(pf["thermal.extraLines"]);
@@ -91,7 +92,7 @@ export async function ReceiptView({ r, paper = "68", picker = true, prefs, previ
               <div className="flex justify-between pl-3 text-[0.9em]"><span>{t("print.finalAmount")}</span><span className="tabular-nums">{m(l.total)}</span></div>
             </>
           ) : null}
-          {theme === "theme5" ? <div className="flex justify-between pl-3 text-[0.9em]"><span>{m(l.discount ?? "0")}({discPct(l)}%)</span><span>{m(String(Number(l.total) - Number(l.taxable ?? 0)))}({Number(l.gstRate ?? 0)}%)</span><span className="tabular-nums">{m(l.total)}</span></div> : null}
+          {theme === "theme5" ? <div className="flex justify-between pl-3 text-[0.9em]"><span>{m(l.discount ?? "0")}({discPct(l)}%)</span>{r.taxFreePricing ? null : <span>{m(String(Number(l.total) - Number(l.taxable ?? 0)))}({Number(l.gstRate ?? 0)}%)</span>}<span className="tabular-nums">{m(l.total)}</span></div> : null}
         </div>
       ))}
     </div>
@@ -106,7 +107,7 @@ export async function ReceiptView({ r, paper = "68", picker = true, prefs, previ
         {on("showPhone") && txt("phoneText") ? <p>{t("print.phone")}: {txt("phoneText")}</p> : null}
         {on("showEmail") && txt("emailText") ? <p>{txt("emailText")}</p> : null}
         {gstin && on("showGstin") ? <p>GSTIN {gstin}</p> : null}
-        <p className={`mt-1 ${bold}`}>{r.title ?? (named || (r.branch?.gstin ? t("pos.receipt.taxInvoice") : t("pos.receipt.billOfSupply")))}</p>
+        <p className={`mt-1 ${bold}`}>{r.title ?? (named || (!r.taxFreePricing && r.branch?.gstin ? t("pos.receipt.taxInvoice") : t("pos.receipt.billOfSupply")))}</p>
       </header>
       {rule}
       <div className="flex justify-between"><span>{r.number}</span><span>{time}</span></div>

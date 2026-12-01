@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -43,56 +43,6 @@ async function startup() {
   } finally { clearTimeout(deadline); }
 }
 
-async function testCatalogueRehearsal(origin, cookie, archive) {
-  assert.match(archive, /^\d{4}-[\dTZ-]+-manual\.dump$/);
-  const protectedFile = await readFile(path.join(fixture, "secrets.dpapi"));
-  // Read only the temporary fixture credentials encrypted by this smoke process.
-  const protectedResult = spawnSync(process.env.MANAV_SHELL_EXE, ["--dpapi", "Unprotect"], {
-    input: protectedFile, windowsHide: true, timeout: 15000,
-  });
-  assert.equal(protectedResult.status, 0, "Unable to open the synthetic fixture credentials.");
-  const ownerPassword = JSON.parse(protectedResult.stdout).owner;
-  assert.match(ownerPassword, /^[0-9a-f]{64}$/);
-  const status = await fetch(origin + "/api/desktop-control", { headers: { cookie } });
-  assert.equal(status.status, 200);
-  const { pgPort } = await status.json();
-  assert.ok(Number.isInteger(pgPort) && pgPort >= 1024 && pgPort <= 65535);
-
-  function psql(database, args, environment = {}) {
-    const command = path.join(runtime, "postgres", "bin", "psql.exe");
-    const result = spawnSync(command, ["-X", "-A", "-t", "-q", "-v", "ON_ERROR_STOP=1",
-      "-h", "127.0.0.1", "-p", String(pgPort), "-U", "manav_owner", "-d", database, ...args], {
-      encoding: "utf8", windowsHide: true, timeout: 120000,
-      env: { ...process.env, PGPASSWORD: ownerPassword, ...environment },
-    });
-    assert.equal(result.status, 0, "Synthetic catalogue SQL failed.");
-    return result.stdout.trim();
-  }
-
-  const clone = "manav_tax_test_" + randomBytes(6).toString("hex");
-  psql("postgres", ["-c", "CREATE DATABASE " + clone]);
-  const restoreCommand = path.join(runtime, "postgres", "bin", "pg_restore.exe");
-  await command(restoreCommand, ["-h", "127.0.0.1", "-p", String(pgPort), "-U", "manav_owner",
-    "--exit-on-error", "--single-transaction", "-d", clone, path.join(fixture, "backups", archive)],
-    { PGPASSWORD: ownerPassword });
-  const itemId = psql(clone, ["-c", "select id from public.items order by id limit 1"]);
-  assert.match(itemId, /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/);
-  psql(clone, ["-c", "update public.items set sale_rate = 118 where id = '" + itemId + "'"]);
-  const callRehearsal = (file) => psql(clone, ["-f", path.join("packages", "db", "manav-tax-rehearsal", file)],
-    { PGOPTIONS: "-c manav.allow_tax_rehearsal=yes" });
-  const testPrice = (expected) => assert.equal(
-    psql(clone, ["-c", "select sale_rate from public.items where id = '" + itemId + "'"]), expected);
-  callRehearsal("prepare.sql");
-  psql(clone, ["-c", "insert into manav_tax_rehearsal.catalogue (item_id, company_id, original_sale_rate, effective_rate, assessed_on, reason)" +
-    " select id, company_id, sale_rate, 18, current_date, 'Manav synthetic installer smoke' from public.items where id = '" + itemId + "'"]);
-  callRehearsal("apply-prices.sql");
-  testPrice("100.0000");
-  callRehearsal("apply-prices.sql");
-  testPrice("100.0000");
-  callRehearsal("revert-prices.sql");
-  testPrice("118.0000");
-}
-
 let smokePassed = false;
 try {
   const start = await startup();
@@ -134,6 +84,20 @@ try {
   report.push("First business and owner creation, restricted setup and database-account login passed.");
   report.push("The same database account passed unlock and step-up; unlock rejected a wrong password.");
 
+  const billingSettings = await fetch(origin + "/api/pos/settings", { headers: { cookie } });
+  assert.equal(billingSettings.status, 200);
+  assert.equal((await billingSettings.json()).taxFreePricing, true);
+  const bills = await fetch(origin + "/api/pos/bills", { headers: { cookie } });
+  assert.equal(bills.status, 200);
+  const seededBills = await bills.json();
+  assert.ok(Array.isArray(seededBills) && seededBills.length > 0);
+  for (const bill of seededBills) {
+    assert.equal(bill.pricesIncludeTax, false);
+    for (const field of ["cgst", "sgst", "cess"]) assert.equal(bill[field], "0.00");
+    assert.deepEqual(bill.taxByRate, []);
+  }
+  report.push("A fresh Manav business posted POS bills with no GST or cess.");
+
   async function admin(action, payload = {}) {
     const response = await fetch(origin + "/api/desktop-control?action=" + action, {
       method: "POST", headers: { "content-type": "application/json", cookie, origin }, body: JSON.stringify(payload),
@@ -154,8 +118,6 @@ try {
   const archive = Buffer.from(await (await admin("diagnostics")).arrayBuffer());
   assert.equal(archive.readUInt32LE(), 0x04034b50);
   report.push("Manual dump, SHA-256 and isolated restore rehearsal passed.");
-  await testCatalogueRehearsal(origin, cookie, backup.file);
-  report.push("On a separate database, catalogue conversion 118.0000 to 100.0000 was idempotent and restored 118.0000.");
   if (mode === "capture") {
     await command(process.execPath, ["tools/windows-validation/capture-web-baseline.cjs"], {
       BASELINE_URL: origin, BASELINE_LOGIN: email, BASELINE_PASSWORD: password,

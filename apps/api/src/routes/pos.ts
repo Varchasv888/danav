@@ -5,7 +5,7 @@ import { inScope } from "../plugins/storescope.js";
 import { can, requireTenant } from "../plugins/auth.js";
 import {
   closeSession, createBill, dailySummary, getBill, getSession, listBills, listTerminals,
-  loyaltyMember, openSession, posSettings, savePosSettings, saveTerminal, voidBill,
+  freshManavPos, loyaltyMember, openSession, posSettings, savePosSettings, saveTerminal, voidBill,
   billByNumber, createPosReturn, listReturns, RETURN_GRADES, RETURN_REASONS,
   counterSalesmen, customerHistory, holdBill, listHeld, resumeHeld, requirePosBill, requirePosTerminal,
 } from "../services/pos.js";
@@ -69,7 +69,10 @@ export async function posRoutes(app: FastifyInstance, { db }: { db: Db }) {
     return run(req, (tx, a) => saveScheme(tx, a, body, IdParam.parse(req.params).id));
   });
 
-  app.get("/pos/settings", { preHandler: can("sales.view") }, async (req) => run(req, async (tx) => posSettings(tx, (await resolveCompany(tx)).id)));
+  app.get("/pos/settings", { preHandler: can("sales.view") }, async (req) => run(req, async (tx) => {
+    const settings = await posSettings(tx, (await resolveCompany(tx)).id);
+    return freshManavPos() ? { ...settings, pricesIncludeTax: false, taxFreePricing: true } : settings;
+  }));
   app.put("/pos/settings", { preHandler: can("sales.edit") }, async (req) => {
     const body = z.object({
       pricesIncludeTax: z.boolean().optional(),

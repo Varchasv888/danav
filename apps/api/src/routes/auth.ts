@@ -29,6 +29,8 @@ const SignupBody = z.object({
   booksFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "invalid_date").optional(),
 });
 
+const DesktopSignupBody = SignupBody.omit({ gstin: true });
+
 const LoginBody = z.object({
   email: z.email(),
   password: z.string().min(1).max(200),
@@ -54,7 +56,7 @@ export async function authRoutes(app: FastifyInstance, { db, mailer }: { db: Db;
       if (typeof submitted !== "string" || Buffer.byteLength(submitted) !== expected.length ||
           !timingSafeEqual(Buffer.from(submitted), expected)) throw forbidden("desktop_setup_required");
     }
-    const body = SignupBody.parse(req.body);
+    const body = (setupKey ? DesktopSignupBody : SignupBody).parse(req.body);
     let result;
     try {
       result = await signup(db, body, Boolean(setupKey));

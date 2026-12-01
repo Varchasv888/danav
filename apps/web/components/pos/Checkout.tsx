@@ -19,6 +19,7 @@ export interface PosItem {
 }
 export interface PosSettings {
   pricesIncludeTax: boolean;
+  taxFreePricing?: boolean;
   loyaltyEnabled: boolean; loyaltySlabs?: { from: string; per100: number }[] | null; loyaltyMinRedeem?: number; loyaltyValidityDays?: number | null; helperSharePct?: string; loyaltyExcludeDiscountedBills?: boolean; loyaltyExcludeDiscountedItems?: boolean; loyaltyExcludeBrands?: string[] | null; loyaltyExcludeCategories?: string[] | null; loyaltyPointsPer100: number; loyaltyPointValue: string; loyaltyMaxRedeemPct: string; receiptFooter: string | null; referralPoints?: number;
   /** Switched-on store schemes, resolved to item ids (the server applies the same ones). */
   schemes?: Scheme[];
@@ -92,8 +93,8 @@ export function ItemSearch({ items, onAdd, children }: { items: PosItem[]; onAdd
 const M = "max-lg:block max-lg:p-0 max-lg:before:mb-1 max-lg:before:block max-lg:before:text-xs max-lg:before:text-muted max-lg:before:content-[attr(data-label)]";
 
 /** The bill grid: one dense row per line with quantity, rate (locked unless allowed), discount and who sold it. */
-export function CartTable({ lines, items, onChange, salesmen, rateEditable }: {
-  lines: CartLine[]; items: PosItem[]; onChange: (l: CartLine[]) => void; salesmen: Salesman[]; rateEditable: boolean;
+export function CartTable({ lines, items, onChange, salesmen, rateEditable, taxFreePricing = false }: {
+  lines: CartLine[]; items: PosItem[]; onChange: (l: CartLine[]) => void; salesmen: Salesman[]; rateEditable: boolean; taxFreePricing?: boolean;
 }) {
   const t = useTranslations();
   const locale = useLocale();
@@ -130,7 +131,7 @@ export function CartTable({ lines, items, onChange, salesmen, rateEditable }: {
                     {it?.barcode ? <span className="num">{it.barcode}</span> : null}
                     {it?.trackSerials ? <Input value={l.serials ?? ""} onChange={(e) => set(i, { serials: e.target.value || undefined })} placeholder={t("pos.counter.serials")} aria-label={t("pos.counter.serials")} className="num h-6 w-56 text-[0.8571rem]" /> : null}
                     {it?.color || it?.size ? <span className="rounded-[3px] border border-border bg-surface-3 px-1 font-semibold text-text">{[it.color, it.size].filter(Boolean).join(" · ")}</span> : null}
-                    <span className="num">{Number(it?.gstRate ?? 0)}%</span>
+                    {taxFreePricing ? null : <span className="num">{Number(it?.gstRate ?? 0)}%</span>}
                   </span>
                 </td>
                 <td data-label={t("pos.billing.qty")} className={`px-2 py-1.5 max-lg:order-1 ${M}`}>
@@ -233,16 +234,18 @@ export function Checkout({ lines, items, settings, customers, submit, onDone, vo
   const billed = lines.filter((l) => Number(l.qty) > 0).map((l) => ({ l, it: items.find((i) => i.id === l.itemId)! })).filter((x) => x.it);
   // Same as the server: schemes only on lines without a discount of their own.
   const [confirmed, setConfirmed] = useState<string[]>([]);
-  const schemeLines = billed.map(({ l, it }) => ({ itemId: it.id, qty: l.qty, price: l.price ?? it.saleRate, discount: l.discount ?? "0", taxRate: it.gstRate }));
+  const taxFreePricing = settings.taxFreePricing === true;
+  const pricesIncludeTax = !taxFreePricing && settings.pricesIncludeTax;
+  const schemeLines = billed.map(({ l, it }) => ({ itemId: it.id, qty: l.qty, price: l.price ?? it.saleRate, discount: l.discount ?? "0", taxRate: taxFreePricing ? "0" : it.gstRate }));
   const allSchemes = settings.schemes ?? [];
-  const offers = applySchemes(schemeLines, schemesAllowed(allSchemes, { giftVouchers: vouchers.length > 0, customerDiscount: !!(card || coupon), confirmed }), todayIso(), businessTime(), { pricesIncludeTax: settings.pricesIncludeTax });
+  const offers = applySchemes(schemeLines, schemesAllowed(allSchemes, { giftVouchers: vouchers.length > 0, customerDiscount: !!(card || coupon), confirmed }), todayIso(), businessTime(), { pricesIncludeTax });
   // Offers that wait for the cashier's yes, shown only when they would take something off this bill.
-  const askFirst = allSchemes.filter((x) => x.confirmBeforeApply && schemesAllowed([x], { giftVouchers: vouchers.length > 0, customerDiscount: !!(card || coupon), confirmed: [x.id] }).length && applySchemes(schemeLines, [x], todayIso(), businessTime(), { pricesIncludeTax: settings.pricesIncludeTax }).applied.length);
+  const askFirst = allSchemes.filter((x) => x.confirmBeforeApply && schemesAllowed([x], { giftVouchers: vouchers.length > 0, customerDiscount: !!(card || coupon), confirmed: [x.id] }).length && applySchemes(schemeLines, [x], todayIso(), businessTime(), { pricesIncludeTax }).applied.length);
   const priced = billed.map(({ l, it }, i) => ({
     qty: l.qty, price: l.price ?? it.saleRate, gstRate: it.gstRate, cessRate: it.cessRate, gstSlab: it.gstSlab, slabPieces: it.slabPieces,
     discount: Number(offers.discounts[i]) > 0 ? String(Number(offers.discounts[i]) + Number(l.discount ?? 0)) : (l.discount ?? "0"),
   }));
-  const opts = { inclusive: settings.pricesIncludeTax, date: todayIso() };
+  const opts = { inclusive: pricesIncludeTax, taxFreePricing, date: todayIso() };
   const calc = useMemo(() => {
     try {
       // Same order as the server: card and coupon on the bill after schemes and the bill discount, then points.
@@ -259,7 +262,7 @@ export function Checkout({ lines, items, settings, customers, submit, onDone, vo
       const bill = posBill(priced, { ...opts, billDiscount: (Number(discount || 0) + promoTotal + pts * Number(settings.loyaltyPointValue)).toFixed(2) });
       return { bill, can, pts, off, promoErr, err: null as string | null };
     } catch (e) { return { bill: null, can: { points: 0, value: "0.00" }, pts: 0, off: { card: "0.00", coupon: "0.00" }, promoErr: null, err: (e as Error).message }; }
-  }, [JSON.stringify(priced), discount, balance, redeem, coupon, card]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(priced), discount, balance, redeem, coupon, card, taxFreePricing, pricesIncludeTax]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const broken = limitsBroken(lines, items, discount, settings);
   const needsReason = broken.length > 0;
@@ -435,7 +438,7 @@ export function Checkout({ lines, items, settings, customers, submit, onDone, vo
         <section className={box} aria-label={t("pos.counter.breakdown")}>
           {head(t("pos.counter.breakdown"))}
           <div className="flex flex-col gap-1">
-            {row(t("pos.billing.taxable"), rupees(b.taxable))}
+            {taxFreePricing ? null : row(t("pos.billing.taxable"), rupees(b.taxable))}
             {Number(b.cgst) ? row("CGST", rupees(b.cgst)) : null}
             {Number(b.sgst) ? row("SGST", rupees(b.sgst)) : null}
             {Number(b.cess) ? row("Cess", rupees(b.cess)) : null}
@@ -452,7 +455,7 @@ export function Checkout({ lines, items, settings, customers, submit, onDone, vo
             {Number(b.roundOff) ? row(t("pos.billing.roundOff"), b.roundOff) : null}
           </div>
           <div className="mt-2.5 flex items-center justify-between rounded-md bg-navy px-3 py-2.5 text-white">
-            <span className="text-[0.8571rem] leading-tight font-semibold">{t("pos.billing.total")}<span className="block text-[0.7857rem] font-normal text-white/70">{t("pos.counter.inclGst")}</span></span>
+            <span className="text-[0.8571rem] leading-tight font-semibold">{t("pos.billing.total")}{taxFreePricing ? null : <span className="block text-[0.7857rem] font-normal text-white/70">{t("pos.counter.inclGst")}</span>}</span>
             <span className="num text-[1.6rem] font-bold tracking-tight">{rupees(b.total)}</span>
           </div>
           {exchange || vouchers.length ? (
