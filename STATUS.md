@@ -12,7 +12,7 @@
 | M1 | Branding and Settings | DONE-UNVERIFIED | Manav branding, icon, settings controls, startup opt-in, scanner field and local status. UI tests pending. |
 | M1 | Settings and installer gaps | NOT DONE | Separate DB start/stop controls, automatic firewall setup and signed update delivery, installer-time pre-upgrade backup and interactive data deletion. The current uninstall retains the cluster. |
 | M1 | Backups and isolated restore | DONE-UNVERIFIED | Nightly, manual, before-migration dump paths, checksum, retention, verified archive intake and isolated restore source. In-place production restore is not implemented. |
-| M1 | Build command, CI, and capture scripts | DONE-UNVERIFIED | PowerShell/JS syntax checks passed. CI now installs and uninstalls both packages, checks the PE architecture of the installed binaries, and exercises the installed x64 stack. The CI run and screenshots are pending. |
+| M1 | Build command, CI, and capture scripts | DONE-UNVERIFIED | Preflight handles non-NTFS volumes and junction denial with targeted instructions. Workflow YAML and artifact paths verified locally. GitHub Actions must run to produce both verified installers and the Windows browser captures. |
 | M2 | Fresh-install pricing for Standalone POS | DONE-UNVERIFIED | First-run setup, checkout, POS tax-free calculations and browser/ESC-POS receipt source updated. Domain compilation and direct pricing/printing probes passed. Installed app smoke remains unrun. |
 | M2 | Full tax removal, fresh schema and Flutter cutover | NOT DONE | Shipping paths still use the legacy GST and non-GST tax schema and behavior. No destructive database migration was run. |
 | M3 | CSV carriage return fix | DONE-VERIFIED | Direct Node checks passed for CR, LF, comma and plain values. |
@@ -45,3 +45,18 @@ Additional source verification: the native DPAPI Rust module compiled to Rust me
 | Windows Tauri compile | NOT DONE | Cargo resolved the dependency graph, then Windows denied access while canonicalizing a crate extraction directory. |
 | Windows packages and Windows performance | NOT DONE | Both setup executables and target-machine acceptance remain pending. The build preflight still fails at junction creation with `EPERM`. |
 | Full tax removal and Flutter cutover | NOT DONE | Sales, purchase and other modules still include tax code and columns. Legacy import and rollback are no longer release requirements. |
+
+## Windows CI handoff
+
+The managed session ran the prerequisite check with `-PreflightOnly`. It stopped before npm, Cargo or packaging with exit code 1 and a single line identifying junction `EPERM` and the regular NTFS terminal fix. Use the GitHub Windows workflow for installer generation.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Volume and junction diagnostics | Passed | Detected the real managed-session denial. Exercised the non-NTFS and network-path messages and simulated permission denials with Developer Mode off and on. |
+| Build logging | Passed | Fixed the incompatible PowerShell `Tee-Object` parameter combination. A native process fixture verified stdout and stderr are saved and a nonzero exit names the failed step. |
+| Windows workflow definition | Passed locally | Parsed the YAML and checked the branch trigger, both MSVC targets, installer names, and separate uploads for screenshots and logs. Both setup executables publish after the Windows smoke step succeeds. The workflow has not run against this checkout. |
+| TypeScript `--noEmit` | Passed | Domain, database, API and web source passed in an isolated copy with lockfile packages. The web check skipped generated Next route declarations, which the Windows Next build regenerates and checks. |
+| `cargo check --locked --offline` | Blocked | Both x64 and x86 stopped with Windows access denied while unpacking `adler2`. Locked Cargo metadata loaded successfully. Tauri compilation remains unverified. |
+| Lint and local tests | Passed where available | No npm `lint` script is configured. PowerShell and Node syntax checks, workflow YAML checks, translation validation (7,980 keys across 12 languages), all 397 domain tests, and all three POS allocation tests passed. |
+
+This checkout has no Git remote configured. Push `desktop/windows-tauri` to your GitHub repository to start the workflow. Download `Manav-Windows-Installers`, `Manav-Windows-Screenshots` and `Manav-Windows-Results` from that run.

@@ -12,7 +12,11 @@ From the repository root in PowerShell 7.2+ on x64 Windows:
 pwsh -NoProfile -File .\scripts\build-windows.ps1
 ```
 
-A checkout with the portable Rust toolchain can add `-RustToolchainDirectory G:\manav\build-toolchain` to use that installation without changing the system PATH. If junction creation is denied, run from a regular PowerShell session and a writable local NTFS checkout. The script checks Node 24, Git, Rust MSVC x64/i686, Visual Studio C++ and WebView2. It writes setup executables and a results directory to `dist`. The [Windows CI workflow](.github/workflows/windows-build.yml) also installs and uninstalls both packages in a disposable Windows profile. It publishes installation executables only if that job succeeds. Build and smoke logs are uploaded on failure as well.
+Use `-PreflightOnly` to run the prerequisite checks without starting a build. A checkout with the portable Rust toolchain can add `-RustToolchainDirectory G:\manav\build-toolchain` to use that installation. For a local build, open PowerShell 7 directly in a writable local NTFS checkout. If preflight reports a junction permissions error with Developer Mode off, run `Start-Process ms-settings:developers` and enable Developer Mode if your device policy permits. [Windows Developer Mode settings](https://learn.microsoft.com/en-us/windows/advanced-settings/developer-mode)
+
+### Build on GitHub Actions
+
+Push this branch to your GitHub repository as `desktop/windows-tauri`. That push starts **Manav Windows installers**. The [Windows runner](.github/workflows/windows-build.yml) builds and smoke-tests both installers. The run publishes **Manav-Windows-Installers** after success. **Manav-Windows-Screenshots** contains the available baseline and candidate browser captures. **Manav-Windows-Results** contains the build log, test output and result summaries, including those produced before a failed step.
 
 | Planned artifact | Contents |
 |---|---|
