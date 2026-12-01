@@ -4,20 +4,21 @@ import { LanguageSwitch } from "@/components/LanguageSwitch";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations();
+  const desktop = Boolean(process.env.MANAV_DESKTOP_API_KEY);
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+    <div data-manav-desktop={desktop} className="group/auth grid min-h-dvh lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       <aside className="cover margin-rule hidden flex-col justify-between gap-12 px-12 py-10 lg:flex xl:px-16">
         <div className="flex items-center gap-3">
           <Logo />
           <span className="wordmark text-lg font-semibold">{t("brand.full")}</span>
         </div>
         <div className="flex max-w-xl flex-col gap-10">
-          <p className="text-[2.75rem] leading-[1.08] font-semibold tracking-tight text-balance [font-variation-settings:'wdth'_118]">{t("brand.tagline")}</p>
+          <p className="text-[2.75rem] leading-[1.08] font-semibold tracking-tight text-balance [font-variation-settings:'wdth'_118]">{t(desktop ? "nav.workspace" : "brand.tagline")}</p>
           <ul className="flex flex-col gap-1.5 text-[0.9375rem] text-muted">
-            <li>{t("roadmap.accounts")}</li>
-            <li>{t("roadmap.sales")}</li>
-            <li>{t("roadmap.offline")}</li>
-            <li>{t("roadmap.payroll")}</li>
+            <li>{t(desktop ? "nav.accounts" : "roadmap.accounts")}</li>
+            <li>{t(desktop ? "nav.salesPos" : "roadmap.sales")}</li>
+            <li>{t(desktop ? "nav.inventory" : "roadmap.offline")}</li>
+            <li>{t(desktop ? "nav.hr" : "roadmap.payroll")}</li>
           </ul>
         </div>
         <LanguageList label={t("common.language")} />
