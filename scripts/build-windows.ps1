@@ -256,9 +256,11 @@ try {
     (& $git rev-parse HEAD) | Set-Content -LiteralPath (Join-Path $runtime 'build-id.txt') -Encoding ascii
     $apiOutput = Join-Path $runtime 'api'
     [void](New-Item -ItemType Directory -Force -Path $apiOutput)
-    $esbuild = @('exec','--yes','--package=esbuild@0.28.2','--','esbuild','--bundle','--platform=node','--target=node24','--format=esm','--banner:js=import { createRequire } from "node:module"; const require = createRequire(import.meta.url);')
+    $esbuild = @('exec','--yes','--package=esbuild@0.28.2','--','esbuild','--bundle','--platform=node','--target=node24','--format=esm','--banner:js=import { createRequire } from ''node:module''; const require = createRequire(import.meta.url);')
     Run-Step 'Bundle Fastify sidecar' $npm ($esbuild + @('apps/api/src/desktop-server.ts',"--outfile=$apiOutput/server.mjs"))
     Run-Step 'Bundle migration runner' $npm ($esbuild + @('packages/db/src/migrate.ts',"--outfile=$apiOutput/migrate.mjs"))
+    Run-Step 'Check Fastify bundle syntax' (Join-Path $nodeRuntime 'node.exe') @('--check', (Join-Path $apiOutput 'server.mjs'))
+    Run-Step 'Check migration bundle syntax' (Join-Path $nodeRuntime 'node.exe') @('--check', (Join-Path $apiOutput 'migrate.mjs'))
 
     Push-Location -LiteralPath $desktop
     try {
