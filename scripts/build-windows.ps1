@@ -3,6 +3,7 @@
 param(
     [switch] $SkipScreenshots,
     [switch] $VerifyInstalledPackages,
+    [switch] $PreflightOnly,
     [string] $RustToolchainDirectory
 )
 $ErrorActionPreference = 'Stop'
@@ -12,14 +13,11 @@ Set-StrictMode -Version Latest
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $desktop = Join-Path $root 'desktop'
 $results = Join-Path $root 'dist/results'
-[void](New-Item $results -ItemType Directory -Force)
 $summary = Join-Path $results 'summary.txt'
 $stage = Join-Path $desktop '.windows-stage'
 $runtime = Join-Path $stage 'standalone'
 $step = 'prerequisites'
 $log = Join-Path $results 'build.log'
-Set-Content -LiteralPath $log -Value 'Manav Windows build'
-Set-Content -LiteralPath $summary -Value 'Manav Windows build in progress'
 
 function Run-Step([string] $Name, [string] $Exe, [string[]] $Arguments) {
     $script:step = $Name
@@ -30,7 +28,8 @@ function Run-Step([string] $Name, [string] $Exe, [string[]] $Arguments) {
         if (!$script:firstError -and $line -match '(?i)\b(error|failure|fatal|exception)\b') {
             $script:firstError = $line
         }
-        $line | Tee-Object -LiteralPath $log -Append
+        Add-Content -LiteralPath $log -Value $line
+        Write-Output $line
     } | Out-Host
     if ($LASTEXITCODE -ne 0) {
         $detail = if ($script:firstError) { $script:firstError } else { "Exit $LASTEXITCODE. See $log." }
@@ -42,6 +41,72 @@ function Require-Command([string] $Name, [string] $Fix) {
     $command = Get-Command $Name -ErrorAction SilentlyContinue
     if (!$command) { throw "$Name is missing. $Fix" }
     return $command.Source
+}
+
+function Assert-WindowsBuildVolume([string] $Checkout) {
+    $pathRoot = [IO.Path]::GetPathRoot($Checkout)
+    if ($pathRoot.StartsWith('\\')) {
+        throw "The checkout is on a network share ($pathRoot). Copy or clone it to a local NTFS folder such as C:\src\manav, then rerun this script there."
+    }
+    try {
+        $drive = [IO.DriveInfo]::new($pathRoot)
+        $format = $drive.DriveFormat
+        $isNetwork = $drive.DriveType -eq [IO.DriveType]::Network
+    } catch {
+        # Some managed hosts deny volume metadata. The live junction check will still run.
+        return
+    }
+    if ($isNetwork -or $format -ne 'NTFS') {
+        throw "The checkout volume $pathRoot reports $format ($($drive.DriveType)). Copy or clone the checkout to a local NTFS folder such as C:\src\manav, then rerun this script there."
+    }
+}
+
+function Assert-WorkspaceJunction([string] $NodeExecutable, [string] $Checkout) {
+    $probeScript = @'
+const fs = require("node:fs");
+const path = require("node:path");
+let directory, target, junction, linked = false;
+try {
+    directory = fs.mkdtempSync(path.join(process.argv[2], ".manav-junction-"));
+    target = path.join(directory, "target");
+    junction = path.join(directory, "link");
+    fs.mkdirSync(target);
+    fs.symlinkSync(target, junction, "junction");
+    linked = true;
+} catch (error) {
+    process.stdout.write(String(error.code || "UNKNOWN"));
+    process.exitCode = 1;
+} finally {
+    try {
+        if (linked) fs.unlinkSync(junction);
+        if (target && fs.existsSync(target)) fs.rmdirSync(target);
+        if (directory) fs.rmdirSync(directory);
+    } catch (error) {
+        if (!process.exitCode) {
+            process.stdout.write("CLEANUP_" + (error.code || "UNKNOWN"));
+            process.exitCode = 1;
+        }
+    }
+}
+'@
+    $output = $probeScript | & $NodeExecutable - $Checkout 2>&1
+    if ($LASTEXITCODE -eq 0) { return }
+    $code = ($output | Out-String).Trim()
+    if ($code -notmatch '^[A-Z][A-Z0-9_]*$') { $code = 'UNKNOWN' }
+
+    $regularShell = 'Open Windows Terminal or PowerShell 7 directly, outside the managed session, then rerun the script from a writable local NTFS checkout.'
+    if ($code -in 'EPERM', 'EACCES' -and $env:CODEX_WINDOWS_SANDBOX_PACKAGE_FAMILY) {
+        throw "Windows blocked workspace junction creation ($code) in the managed session. $regularShell"
+    }
+    if ($code -in 'EPERM', 'EACCES') {
+        $devMode = Get-ItemPropertyValue -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' `
+            -Name 'AllowDevelopmentWithoutDevLicense' -ErrorAction SilentlyContinue
+        if ($devMode -ne 1) {
+            throw "Windows blocked workspace junction creation ($code). In a regular PowerShell terminal run Start-Process ms-settings:developers, enable Developer Mode if your policy permits it, open a fresh terminal, and rerun this script. If the setting is managed, use the GitHub Actions Windows workflow."
+        }
+        throw "Windows blocked workspace junction creation ($code) with Developer Mode enabled. $regularShell If the regular terminal still gets access denied, use the GitHub Actions Windows workflow."
+    }
+    throw "Workspace junction check failed ($code). $regularShell"
 }
 
 function Verify-Download([string] $Url, [string] $Sha256, [string] $Destination) {
@@ -73,6 +138,15 @@ function Copy-Tree([string] $Source, [string] $Destination) {
 Push-Location -LiteralPath $root
 try {
     if (!$IsWindows -or ![Environment]::Is64BitOperatingSystem) { throw 'Build on an x64 Windows machine.' }
+    Assert-WindowsBuildVolume $root
+    [void](New-Item -Path $results -ItemType Directory -Force)
+    Set-Content -LiteralPath $log -Value 'Manav Windows build'
+    Set-Content -LiteralPath $summary -Value 'Manav Windows build in progress'
+    $node = Require-Command 'node.exe' 'Install x64 Node 24 LTS from https://nodejs.org/.'
+    if ((& $node -p 'process.versions.node.split(".")[0]+":"+process.arch') -ne '24:x64') {
+        throw 'Use x64 Node 24 LTS for this build.'
+    }
+    Assert-WorkspaceJunction $node $root
     if ($RustToolchainDirectory) {
         $toolchain = (Resolve-Path -LiteralPath $RustToolchainDirectory).Path
         $cargoHome = Join-Path $toolchain 'cargo'
@@ -86,14 +160,10 @@ try {
         $env:RUSTUP_HOME = $rustupHome
         $env:Path = $toolBin + [IO.Path]::PathSeparator + $env:Path
     }
-    $node = Require-Command 'node.exe' 'Install x64 Node 24 LTS from https://nodejs.org/.'
     $npm = Require-Command 'npm.cmd' 'Install npm with Node 24 LTS.'
     $git = Require-Command 'git.exe' 'Install Git for Windows and reopen PowerShell.'
     $rustup = Require-Command 'rustup.exe' 'Install rustup from https://rustup.rs/ and reopen PowerShell.'
     $cargo = Require-Command 'cargo.exe' 'Install the stable MSVC Rust toolchain: rustup default stable-x86_64-pc-windows-msvc.'
-    if ((& $node -p 'process.versions.node.split(".")[0]+":"+process.arch') -ne '24:x64') {
-        throw 'Use x64 Node 24 LTS for this build.'
-    }
     $targets = @(& $rustup target list --installed)
     foreach ($target in @('x86_64-pc-windows-msvc', 'i686-pc-windows-msvc')) {
         if ($targets -notcontains $target) { throw "Install $target with rustup target add $target." }
@@ -109,12 +179,14 @@ try {
     ) -ErrorAction SilentlyContinue | Where-Object { $_.PSIsContainer }).Count -gt 0
     if (!$webViewInstalled) { throw 'Install Evergreen WebView2 Runtime from https://developer.microsoft.com/microsoft-edge/webview2/.' }
 
-    [void](New-Item -ItemType Directory -Force -Path $stage)
-    $probe = Join-Path $stage ("junction-" + [guid]::NewGuid().ToString('N'))
-    & $node -e 'const f=require("node:fs");f.symlinkSync(process.argv[2],process.argv[1],"junction");f.unlinkSync(process.argv[1]);' $probe $root
-    if ($LASTEXITCODE -ne 0) {
-        throw 'Windows junction creation failed. Use a writable local NTFS folder, enable Developer Mode if permitted and open a new PowerShell window.'
+    if ($PreflightOnly) {
+        $message = 'Windows build prerequisites passed.'
+        Set-Content -LiteralPath $summary -Value $message
+        Write-Output $message
+        return
     }
+
+    [void](New-Item -ItemType Directory -Force -Path $stage)
 
     $env:NEXT_TELEMETRY_DISABLED = '1'
     Run-Step 'npm dependency install' $npm @('ci','--include=dev','--fetch-retries=0')
@@ -234,7 +306,10 @@ try {
     Get-Content -LiteralPath $summary
 } catch {
     $message = "$step failed. $($_.Exception.Message)"
-    Set-Content -LiteralPath $summary -Value $message
-    Write-Error $message
+    if (Test-Path -LiteralPath $results -PathType Container) {
+        Set-Content -LiteralPath $summary -Value $message -ErrorAction SilentlyContinue
+        Add-Content -LiteralPath $log -Value $message -ErrorAction SilentlyContinue
+    }
+    [Console]::Error.WriteLine($message)
     exit 1
 } finally { Pop-Location }

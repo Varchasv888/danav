@@ -22,7 +22,7 @@ jobs:
       - name: Install Rust targets
         shell: pwsh
         run: rustup target add x86_64-pc-windows-msvc i686-pc-windows-msvc
-      - name: Build and verify
+      - name: Build and smoke-test x64 Standalone and x86 Terminal
         shell: pwsh
         run: ./scripts/build-windows.ps1 -VerifyInstalledPackages
       - name: Upload verified setup executables
@@ -30,12 +30,26 @@ jobs:
         if: success()
         with:
           name: Manav-Windows-Installers
-          path: dist/*.exe
+          path: |
+            dist/Manav-Standalone-x64-Setup.exe
+            dist/Manav-Terminal-x86-Setup.exe
           if-no-files-found: error
-      - name: Upload build and test results
+      - name: Upload screenshot captures and manifests
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Manav-Windows-Screenshots
+          path: |
+            dist/results/baseline/
+            dist/results/candidate/
+          if-no-files-found: warn
+      - name: Upload build and test logs
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Manav-Windows-Results
-          path: dist/results/**
+          path: |
+            dist/results/*.log
+            dist/results/*.txt
+            dist/results/*.json
           if-no-files-found: warn
