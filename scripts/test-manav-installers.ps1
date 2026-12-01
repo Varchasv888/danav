@@ -79,7 +79,9 @@ try {
                 $env:MANAV_SHELL_EXE = $shell
                 $mode = if ($SkipScreenshots) { 'skip-screenshots' } else { 'capture' }
                 $smoke = Join-Path $PSScriptRoot 'smoke-manav.mjs'
-                & $Node $smoke $runtime $ResultsDirectory $mode
+                $env:MANAV_SMOKE_PREPARED_DIR = Join-Path $env:LOCALAPPDATA 'Manav'
+                try { & $Node $smoke $runtime $ResultsDirectory $mode }
+                finally { Remove-Item Env:MANAV_SMOKE_PREPARED_DIR }
                 if ($LASTEXITCODE) { throw "Installed Standalone runtime smoke failed with exit code $LASTEXITCODE." }
                 Add-Content -LiteralPath $report -Value 'Standalone: installed runtime, DPAPI, database, app APIs and backup/restore smoke passed.'
             } elseif (Test-Path -LiteralPath $runtime) {
