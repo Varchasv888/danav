@@ -133,14 +133,25 @@ async function startDatabase() {
     "work_mem=2MB", "maintenance_work_mem=32MB", "autovacuum_work_mem=16MB",
     "max_connections=12", "autovacuum_max_workers=2", "min_wal_size=64MB",
     "max_wal_size=256MB", "fsync=on", "full_page_writes=on", "synchronous_commit=on",
-    "autovacuum=on", "password_encryption='scram-sha-256'",
+    "autovacuum=on", "password_encryption=scram-sha-256",
   ];
   const pgLog = path.join(logs, "postgres.log");
   if ((await stat(pgLog).catch(() => null))?.size > 4 * 1024 * 1024) {
     await rename(pgLog, path.join(logs, "postgres.previous.log"));
   }
-  await run(pg("pg_ctl"), ["-D", cluster, "-l", pgLog, "-o",
-    tuning.map((setting) => "-c " + setting).join(" "), "-w", "-t", "40", "start"]);
+  const startArgs = ["-D", cluster, "-l", pgLog, "-o",
+    tuning.map((setting) => "-c " + setting).join(" "), "-w", "-t", "40", "start"];
+  // The Windows postmaster inherits pipe handles from pg_ctl and can keep execFile open.
+  await new Promise((resolve, reject) => {
+    const startup = spawn(pg("pg_ctl"), startArgs, {
+      windowsHide: true, env: envBase, stdio: "ignore", signal: AbortSignal.timeout(45000),
+    });
+    startup.once("error", reject);
+    startup.once("exit", (code) => {
+      if (code === 0) resolve();
+      else reject(new Error("PostgreSQL could not start. See " + pgLog + " for details."));
+    });
+  });
   databaseStarted = true;
   pgStartedOnce = true;
   if (await sql("SELECT 1 FROM pg_roles WHERE rolname = '" + appRole + "';", "postgres") !== "1") {
