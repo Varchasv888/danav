@@ -22,7 +22,7 @@ Optional LAN serving uses a separate HTTPS listener on an explicitly configured 
 
 Nightly and manual custom-format backups have a saved SHA-256 and retention. The runtime takes a backup before changing schema build revision, and a restore rehearsal loads the dump into a separate database. This does not replace an active database. The uninstall hook retains the per-user data. An installer-time dump and interactive keep/delete process remain open.
 
-The active ERP still uses its original tax-bearing data model. M2 added shared tax-neutral arithmetic and a guarded reversible rehearsal for catalogue prices. See the [tax scope](GST_REMOVAL_REPORT.md) for the remaining migration and Flutter contract work. Before optimizing or choosing static export, measure the full process tree and key POS interactions on the target machine.
+Manav starts with a new business. The desktop API and Next checkout use the same tax-free POS calculation. GST-shaped fields temporarily carry zero or empty values in the existing storage and response shapes. The hosted legacy API still supports its existing Flutter client. Manav Standalone rejects offline device POS writes until that client uses the same pricing. See the [tax scope](GST_REMOVAL_REPORT.md) for the remaining schema, invoice and Flutter work. Before optimizing or choosing static export, measure the full process tree and key POS interactions on the target machine.
 
 The [build command](README.md) assembles both editions from pinned vendor archives, generates NSIS packages, and runs a disposable smoke and capture flow. Windows CI exercises the installed packages and gates installer artifact publication on a successful run. [STATUS.md](STATUS.md) records verification and release gaps.
 

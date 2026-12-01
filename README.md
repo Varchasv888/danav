@@ -27,6 +27,8 @@ Standalone uses loopback until explicitly configured for LAN. To enable LAN, put
 
 Use the host's actual private IP and certificate hostname. Restart Manav. Configure the firewall for the private interface and local subnet only. PostgreSQL stays on loopback.
 
+Manav is planned for a fresh business and fresh data. The current branch implements tax-free counter pricing in Standalone. Full application and schema tax removal is tracked in [STATUS.md](STATUS.md).
+
 For web development, use `npm ci`, an explicitly configured disposable `DATABASE_URL` and `DATABASE_OWNER_URL`, and `API_URL` for the web app. See [TESTING.md](TESTING.md) and the [Windows acceptance script](WINDOWS_MANUAL_TEST.md).
 
 [Architecture](ARCHITECTURE.md) · [Assumptions](ASSUMPTIONS.md) · [Features](FEATURES.md) · [Tax scope](GST_REMOVAL_REPORT.md) · [Performance](PERF_REPORT.md)

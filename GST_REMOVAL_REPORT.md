@@ -1,19 +1,19 @@
 # Manav GST and tax removal scope
 
-**Status:** Source inventory complete for the tracked tree. Scope and catalogue price decisions are confirmed. The screenshot gate was lifted. Shared invoice money and a clone-only reversible catalogue-price rehearsal are implemented. Production tax removal, fresh schema and Flutter cutover remain pending.
+**Status:** Manav will start with a new business and a new database. First-run setup and Standalone POS now have tax-free paths. Full tax removal, a clean schema, and Flutter support remain pending.
 
 ## The tax decision
 
-Confirmed on 30 November 2026: **remove all tax features**, including GST, TDS/TCS, payroll tax withholding and tax depreciation. Preserve ordinary billing, payroll, non-tax deductions and accounting depreciation. Preserve the integrity and amounts of previously posted records.
+Remove all tax features, including GST, TDS/TCS, payroll tax withholding and tax depreciation. Preserve ordinary billing, payroll, non-tax deductions and accounting depreciation. The release scope assumes a fresh business with prices entered directly in Manav and no imported data.
 
 | Boundary | Evidence | Why it matters |
 |---|---|---|
 | Shared invoice pricing | `packages/domain/src/gst.ts:1-126`; `apps/api/src/services/sales.ts:557-608`; `apps/api/src/services/purchasing.ts:96-108,463` | The GST calculator owns quantities, discounts, net amounts and rounding as well as GST. Deleting it outright changes ordinary billing and GL postings. Extract the common money logic before deleting the GST portions. |
-| POS and receipts | `packages/domain/src/pos.ts:21-81`; `packages/domain/src/receiptprint.ts:13-39`; `apps/varchasv/lib/domain/pos.dart:35-128` | Inclusive prices, scheme discounts, returns, rounding and thermal totals share GST-shaped inputs. The policy for legacy inclusive catalogue rates affects future selling prices and refunds. |
+| POS and receipts | `packages/domain/src/pos.ts:21-81`; `packages/domain/src/receiptprint.ts:13-39`; `apps/varchasv/lib/domain/pos.dart:35-128` | Inclusive prices, scheme discounts, returns, rounding and thermal totals share GST-shaped inputs. Run tax-free price, discount, and refund regression tests for new transactions. |
 | Separate Indian income-tax features | `apps/api/src/services/tds.ts:28-61,89-117`; `apps/api/src/routes/tds.ts:73-130`; `apps/api/src/services/commission.ts:142-166`; `apps/web/app/(app)/assets/income-tax/page.tsx` | TDS, TCS, payroll withholding/Form 16 and tax depreciation are separate from GST. Shared words such as “taxable” and shared posting inputs can make broad removal erase these features. |
 | Historic accounting and trade fields | `apps/api/src/services/exports.ts:17-38,115-126,190-207`; `apps/api/src/services/analytics.ts:18-45` | GST exports and generic trade or reporting data coexist. Preserve trading, customs or shipping metadata where independently used. Separate legacy monetary values before changing report measures. |
 
-For post-cutover **new bills**, target `subtotal − discounts + rounding` in the existing decimal precision and sequence. For legacy tax-inclusive prices, use the **pre-GST base** on new bills. A 118.00 inclusive price containing 18.00 GST becomes 100.00 before discounts and rounding. Use the original rate, eligibility and slab rules at cutover. Convert branch rates and price lists only where the price basis is confirmed. Preserve already-exclusive rates. Record the old price, new price, rule and effective date in the migration backup. Flag missing or quantity-dependent rate cases for business review. Preserve booked totals, receipts and settlements, and reverse returns against original documents at their booked economics. Verify the conversion is idempotent on a clone.
+New bills use `subtotal − discounts + rounding` at the existing currency precision. Enter the amount to charge directly. A price entered as 118.00 starts at 118.00 before discounts and rounding.
 
 ## Affected layers
 
@@ -42,18 +42,11 @@ For post-cutover **new bills**, target `subtotal − discounts + rounding` in th
 | Asset tax depreciation | Remove the income-tax asset view and tax books, blocks and schedules across API, DB, UI and reports. Retain asset registers and accounting book depreciation. |
 | Cross-cutting | Trace tax-only ledger keys, report measures, scheduled exports, permissions, seeds and docs. Preserve historical balances and audit evidence. |
 
-## Migration and verification
+## Fresh-install implementation and verification
 
-1. Apply the confirmed pre-GST price policy and version the sync/API contracts. Inventory every device and drain or archive pending GST outbox writes before the coordinated cutover.
-2. Create a clean install baseline with GST tables, fields, enums, permissions, data and seeds excluded. Run current and clean baselines in isolated databases to verify normal workflow parity.
-3. Build an explicit forward and reverse migration for an existing **disposable clone**. Archive original GST-bearing rows, schema and version metadata in an access-controlled, checksummed backup outside the runtime schema. Keep posted journals, inventory movements, settlement amounts, historical totals and document IDs intact. Legacy values can be retained in a restricted migration archive for downgrade, subject to the approved policy.
-4. Rehearse dump and restore into a new cluster, including roles/grants, migration journal, sequences, row counts, monetary totals, audit chain, and a document with pending device sync. Rollback after users write into Manav requires a reviewed reconciliation path for those new writes. Require a verified backup and explicit user approval before applying a destructive step to real data.
-5. Run old engine with GST values zeroed against the new calculator for quantity, line and invoice discounts, repeated rounding boundaries, negative rounding, returns, exchanges, split payments, journals and inventory. Verify explicitly inclusive-price cases, tax-free preview/output, and cross-client decimal parity. Retain historic tax vectors as migration evidence. Replace affected runtime tests with tax-free billing, accounting, payroll, book depreciation and migration coverage.
-
-Implementation details and safety gates are in [Tax cutover rehearsal](packages/db/manav-tax-rehearsal/README.md). The current active release path still includes tax behavior and must not be represented as tax-free.
-
-## Tax-free POS continuation
-
-The shared domain now has a tax-free POS sale and return calculation for prices already converted to their pre-GST basis. Its discount allocator uses exact paise and has been verified locally. The new calculations have not been switched into the active API, Flutter or checkout paths.
-
-The staged Linux runtime smoke restored a separate synthetic clone from its own backup. PostgreSQL 17.12 converted 118.0000 to 100.0000, retained 100.0000 on the second run, and restored 118.0000 on rollback. The guarded SQL stays outside automatic production migrations. The Windows package run and the full GST and other tax removal remain pending. Before integrating new returns, retain original posted price and tax semantics and check repeated partial-return limits against the persisted refund ledger.
+- Removed historical catalogue conversion, apply/revert SQL and conversion assertions from the installer smoke script. Backups and restore coverage for Manav data still apply.
+- The web signup form no longer asks for a GSTIN. Standalone first-run API setup ignores that field if a caller submits it. The hosted signup API retains its existing contract.
+- The Standalone counter uses one shared tax-free calculator for API posting and browser checkout, including schemes, coupons, loyalty discounts and rounding. Browser and direct-print counter receipts suppress tax identifiers, rates and sections. The x86 Terminal uses the connected server's behavior.
+- Legacy Flutter offline counter writes are rejected on the Standalone server until Flutter uses the same pricing. All historical sources and hosted tax routes remain available in the original revision.
+- Sales and purchasing documents, catalogue masters, returns spanning other document types, non-GST tax, tax menus/reports, translations, and storage still need the rest of the cutover. The fresh-install bootstrap currently applies the existing schema. A standalone POS change is insufficient for a tax-free release.
+- For final acceptance, exercise pricing, returns and ledgers with new synthetic businesses, compare 58/80 mm and A4 output, run the new installed smoke, and verify that the fresh schema contains no tax-only columns or permissions.

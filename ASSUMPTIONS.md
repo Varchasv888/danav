@@ -5,5 +5,5 @@
 - One installer edition per Windows user. x64 Standalone owns data in `%LOCALAPPDATA%\Manav`; x86 Terminal needs a trusted HTTPS host and ships without a local runtime.
 - LAN is off by default. Host operators provide a private interface, trusted TLS certificate and scoped firewall rule explicitly. The app stays open on the serving PC.
 - Backups run while the app is available and catch up at launch. Restore rehearsals create a separate DB. Data is retained at uninstall and no production data was migrated.
-- The tax change uses the approved pre-GST base for new bills. Historical posted values are preserved; a completed Flutter cutover is still needed.
+- Manav will launch with a fresh business. Enter prices directly. Legacy catalogue conversion and migration of old business data are outside this release scope. Existing Flutter offline POS is unported.
 - Release signing keys, LAN certificates and target-class Windows measurements were not provided.
