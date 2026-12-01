@@ -30,6 +30,7 @@ const bootKey = random();
 const setupKey = random();
 const controlKey = random();
 const manifest = path.join(data, "runtime.json");
+const schemaMarker = path.join(data, "schema-build.txt");
 let lan, lanSettings;
 let secrets, dbPort, apiPort, webPort, control, api, web, logStream;
 let stopping = false, databaseStarted = false, pgStartedOnce = false, task, stage = "starting";
@@ -113,7 +114,9 @@ async function sql(query, name = database) {
 }
 
 async function startDatabase() {
-  if (!await exists(path.join(cluster, "PG_VERSION"))) {
+  const initialized = await exists(path.join(cluster, "PG_VERSION"));
+  const needsProvisioning = !initialized || !await exists(schemaMarker);
+  if (!initialized) {
     if (await exists(cluster)) throw new Error("An incomplete database directory requires recovery.");
     const pending = path.join(data, "initializing-" + randomBytes(6).toString("hex"));
     const passwordFile = path.join(data, "init-" + randomBytes(6).toString("hex") + ".tmp");
@@ -122,6 +125,7 @@ async function startDatabase() {
       await run(pg("initdb"), ["-D", pending, "-U", owner, "--pwfile=" + passwordFile,
         "--auth=scram-sha-256", "--encoding=UTF8", "--locale=C"], { timeout: 120000 });
       await rename(pending, cluster);
+      await rm(schemaMarker, { force: true });
     } finally { await rm(passwordFile, { force: true }); }
   }
   if (await exists(path.join(cluster, "postmaster.pid"))) {
@@ -154,6 +158,7 @@ async function startDatabase() {
   });
   databaseStarted = true;
   pgStartedOnce = true;
+  if (!needsProvisioning) return;
   if (await sql("SELECT 1 FROM pg_roles WHERE rolname = '" + appRole + "';", "postgres") !== "1") {
     await sql("CREATE ROLE " + appRole + " LOGIN PASSWORD '" + secrets.app + "' NOSUPERUSER NOBYPASSRLS;", "postgres");
   }
@@ -220,15 +225,14 @@ async function restoreToNewDatabase(name) {
 
 async function migrate() {
   const version = (await readFile(path.join(root, "build-id.txt"), "utf8")).trim();
-  const marker = path.join(data, "schema-build.txt");
-  const previous = await readFile(marker, "utf8").catch(() => "");
+  const previous = await readFile(schemaMarker, "utf8").catch(() => "");
   if (previous === version) return;
   if (await sql("select to_regclass('public.users') is not null;") === "t") await backup("upgrade");
   await run(node, [path.join(root, "api", "migrate.mjs")], {
     env: { DATABASE_OWNER_URL: dbUrl(owner) }, timeout: 120000,
   });
   await sql("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS local_role varchar(10);");
-  await atomic(marker, version);
+  await atomic(schemaMarker, version);
 }
 
 function startNode(entry, env, ipc = false) {
@@ -269,13 +273,13 @@ async function startApi() {
 }
 
 async function startApps() {
-  await startApi();
+  const apiReady = startApi();
   web = startNode(path.join(root, "next", "apps", "web", "server.js"), {
     HOSTNAME: "127.0.0.1", PORT: String(webPort), API_URL: local(apiPort),
     MANAV_DESKTOP_API_KEY: bootKey, MANAV_LAN_ORIGIN: lanSettings?.origin.origin ?? "", NEXT_TELEMETRY_DISABLED: "1",
     MANAV_CONTROL_URL: local(control.address().port), MANAV_CONTROL_KEY: controlKey,
   });
-  await reached(local(webPort) + "/manav-health", web);
+  await Promise.all([apiReady, reached(local(webPort) + "/manav-health", web)]);
 }
 
 async function stopChild(child, graceful) {
@@ -421,12 +425,18 @@ async function main() {
   const ports = new Set([webPort]);
   while (ports.size < 3) ports.add(await newPort());
   [, dbPort, apiPort] = ports;
+  const started = performance.now();
   await startDatabase();
   if (stopping) return;
+  const databaseReady = performance.now();
   await migrate();
+  const schemaReady = performance.now();
   await startControl();
   const setup = await sql("select exists(select 1 from users);") === "f";
   await startApps();
+  note("Startup ms: database=" + Math.round(databaseReady - started) +
+    " schema=" + Math.round(schemaReady - databaseReady) +
+    " services=" + Math.round(performance.now() - schemaReady));
   lan = await startLan(lanSettings, webPort);
   stage = "ready";
   const url = local(webPort) + (setup ? "/signup#setup=" + setupKey : "/login");
