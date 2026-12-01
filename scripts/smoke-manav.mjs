@@ -9,11 +9,27 @@ import readline from "node:readline";
 const [, , runtimePath, resultsPath, mode] = process.argv;
 const runtime = path.resolve(runtimePath);
 const results = path.resolve(resultsPath);
-const fixture = await mkdtemp(path.join(tmpdir(), "manav-runtime-smoke-"));
+const preparedFixture = process.env.MANAV_SMOKE_PREPARED_DIR;
+if (preparedFixture && process.env.GITHUB_ACTIONS !== "true") {
+  throw new Error("Installer-created fixture testing requires a disposable GitHub Actions runner.");
+}
+const fixture = preparedFixture ? path.resolve(preparedFixture) : await mkdtemp(path.join(tmpdir(), "manav-runtime-smoke-"));
 const email = "tester-" + randomBytes(6).toString("hex") + "@example.test";
 const password = randomBytes(30).toString("hex");
 const report = [];
 await mkdir(results, { recursive: true });
+if (preparedFixture) {
+  const [installedBuild, schemaBuild, pgVersion] = await Promise.all([
+    readFile(path.join(runtime, "build-id.txt"), "utf8"),
+    readFile(path.join(fixture, "schema-build.txt"), "utf8"),
+    readFile(path.join(fixture, "postgres", "PG_VERSION"), "utf8"),
+  ]);
+  assert.ok(installedBuild.trim());
+  assert.equal(schemaBuild.trim(), installedBuild.trim(), "The installer must prepare the schema for this build.");
+  assert.equal(pgVersion.trim(), "17");
+  await assert.rejects(readFile(path.join(fixture, "postgres", "postmaster.pid")), { code: "ENOENT" });
+  report.push("The installer published a prepared, stopped PostgreSQL cluster.");
+}
 
 function command(exe, args, env) {
   return new Promise((resolve, reject) => {
@@ -23,6 +39,7 @@ function command(exe, args, env) {
   });
 }
 
+const startTime = performance.now();
 const processHandle = spawn(path.join(runtime, "node", "node.exe"), [path.join(runtime, "supervisor.mjs"), fixture],
   { windowsHide: true, stdio: ["pipe", "pipe", "ignore"] });
 processHandle.stdin.on("error", () => {});
@@ -48,6 +65,10 @@ try {
   const start = await startup();
   const origin = start.origin;
   assert.equal(start.pathname, "/signup");
+  const setupPage = await fetch(start, { signal: AbortSignal.timeout(20000) });
+  assert.equal(setupPage.status, 200);
+  await setupPage.text();
+  report.push("Startup to signup HTML response: " + Math.round(performance.now() - startTime) + " ms.");
   const key = new URLSearchParams(start.hash.slice(1)).get("setup");
   assert.ok(key, "Native bootstrap should supply an ephemeral setup token.");
   assert.equal((await fetch(origin + "/manav-health")).headers.get("x-manav-service"), "1");
