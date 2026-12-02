@@ -4,8 +4,10 @@ on:
   push:
     branches: [desktop/windows-tauri, invoice-discount-wip]
 
+
 permissions:
   contents: read
+
 
 jobs:
   build:
@@ -24,7 +26,26 @@ jobs:
         run: rustup target add x86_64-pc-windows-msvc i686-pc-windows-msvc
       - name: Build and smoke-test x64 Standalone and x86 Terminal
         shell: pwsh
-        run: ./scripts/build-windows.ps1 -VerifyInstalledPackages
+        run: |
+          $source = $env:GITHUB_WORKSPACE
+          $buildRoot = Join-Path $env:USERPROFILE "manav-build-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          git clone --no-hardlinks -- $source $buildRoot
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git -C $buildRoot checkout --detach $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $buildExit = 1
+          Push-Location $buildRoot
+          try {
+            & ./scripts/build-windows.ps1 -VerifyInstalledPackages
+            $buildExit = $LASTEXITCODE
+          } finally {
+            Pop-Location
+            $output = Join-Path $buildRoot 'dist'
+            if (Test-Path -LiteralPath $output) {
+              Copy-Item -LiteralPath $output -Destination $source -Recurse -Force
+            }
+          }
+          exit $buildExit
       - name: Upload verified setup executables
         uses: actions/upload-artifact@v4
         if: success()
