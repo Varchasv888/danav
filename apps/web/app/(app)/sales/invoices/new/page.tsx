@@ -22,7 +22,10 @@ function proRata(discount: string | undefined, qty: string, orderedQty: string) 
 export default async function NewInvoicePage({ searchParams }: { searchParams: Promise<{ orderId?: string; deliveryId?: string; quotationId?: string; n?: string }> }) {
   const { orderId, deliveryId, quotationId, n } = await searchParams;
   const t = await getTranslations("sales.invoices");
-  const [c, i, setup, home] = await Promise.all([customers(), items(), inventorySetup(), homeState()]);
+  const [c, i, setup, home, prefs] = await Promise.all([
+    customers(), items(), inventorySetup(), homeState(),
+    serverApi<Record<string, unknown>>("/settings/preferences"),
+  ]);
 
   let initial: { customerId: string; orderId?: string; agentId?: string | null; agentPct?: string | null; salesmanId?: string | null; lines: SalesDraftLine[] } | Awaited<ReturnType<typeof quotationDraft>> | undefined;
   if (quotationId) {
@@ -60,7 +63,7 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
   return (
     <FitScreen>
       <PageHeader title={t("new")} />
-      <SalesForm key={n ?? "new"} mode="invoice" customers={c} items={i} warehouses={setup.warehouses.filter((w) => !w.archived)} homeState={home} {...(initial ? { initial } : {})} />
+      <SalesForm key={n ?? "new"} mode="invoice" customers={c} items={i} warehouses={setup.warehouses.filter((w) => !w.archived)} homeState={home} invoiceRoundOff={prefs["txn.roundOff"] !== false} {...(initial ? { initial } : {})} />
     </FitScreen>
   );
 }

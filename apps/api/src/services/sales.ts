@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { tables, type Tx } from "@varchasv/db";
 import {
-  checkEinvoice, computeInvoiceTax, dec, lineGstRate, einvoicePayload, fiscalYearOf, money, type EinvoiceDoc, type InvoiceTax, type TaxContext,
+  applyInvoiceHeaderDiscounts, checkEinvoice, computeInvoiceTax, dec, lineGstRate, einvoicePayload, fiscalYearOf, money, type EinvoiceDoc, type InvoiceTax, type TaxContext,
 } from "@varchasv/domain";
 import { GspError, gsp, type EwbCancelReason, type EwbExtendReason, type EwbVehicleReason } from "../integrations/gsp.js";
 import { readPrefs } from "./prefsread.js";
@@ -522,25 +522,13 @@ export interface InvoiceInput extends SalesPeople {
  * Takes bill-wide discounts off every line in proportion to its value (the special discount first, then the cash discount on what is left), so the tax is
  * worked on the reduced value. Each line's discount grows by its share; the shares and the totals are returned so the bill can show them as separate lines.
  */
-export function applyHeaderDiscounts(lines: { rate: string; qty: string; discount: string }[], d: { special?: string | undefined; cash?: string | undefined } | undefined) {
-  const shares = lines.map(() => dec(0));
-  const summary: { kind: "special" | "cash"; pct: string; amount: string }[] = [];
-  for (const kind of ["special", "cash"] as const) {
-    const pct = dec(d?.[kind] ?? 0);
-    if (pct.lt(0) || pct.gt(100)) throw badRequest("invalid_percent");
-    if (pct.isZero()) continue;
-    let total = dec(0);
-    lines.forEach((l, i) => {
-      const base = dec(l.rate).times(l.qty).minus(l.discount);
-      if (!base.gt(0)) return;
-      const cut = base.times(pct).div(100).toDecimalPlaces(2);
-      l.discount = money(dec(l.discount).plus(cut));
-      shares[i] = shares[i]!.plus(cut);
-      total = total.plus(cut);
-    });
-    summary.push({ kind, pct: pct.toFixed(2), amount: money(total) });
+export function applyHeaderDiscounts(lines: Parameters<typeof applyInvoiceHeaderDiscounts>[0], d: Parameters<typeof applyInvoiceHeaderDiscounts>[1]) {
+  try {
+    return applyInvoiceHeaderDiscounts(lines, d);
+  } catch (error) {
+    if (error instanceof RangeError && error.message === "invalid_percent") throw badRequest("invalid_percent");
+    throw error;
   }
-  return { shares: shares.map((x) => money(x)), summary };
 }
 
 export async function createSalesInvoice(tx: Tx, actor: Actor, input: InvoiceInput) {

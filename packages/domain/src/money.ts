@@ -24,3 +24,25 @@ export function roundOffToRupee(total: DecimalInput): { rounded: string; roundOf
   const rounded = t.toDecimalPlaces(0, D.ROUND_HALF_UP);
   return { rounded: rounded.toFixed(2), roundOff: rounded.minus(t).toFixed(2) };
 }
+
+/** Apply the special discount first, then the cash discount to each reduced line balance. */
+export function applyInvoiceHeaderDiscounts(lines: { rate: string; qty: string; discount: string }[], d: { special?: string | undefined; cash?: string | undefined } | undefined) {
+  const shares = lines.map(() => dec(0));
+  const summary: { kind: "special" | "cash"; pct: string; amount: string }[] = [];
+  for (const kind of ["special", "cash"] as const) {
+    const pct = dec(d?.[kind] ?? 0);
+    if (pct.lt(0) || pct.gt(100)) throw new RangeError("invalid_percent");
+    if (pct.isZero()) continue;
+    let total = dec(0);
+    lines.forEach((l, i) => {
+      const base = dec(l.rate).times(l.qty).minus(l.discount);
+      if (!base.gt(0)) return;
+      const cut = base.times(pct).div(100).toDecimalPlaces(2);
+      l.discount = money(dec(l.discount).plus(cut));
+      shares[i] = shares[i]!.plus(cut);
+      total = total.plus(cut);
+    });
+    summary.push({ kind, pct: pct.toFixed(2), amount: money(total) });
+  }
+  return { shares: shares.map((x) => money(x)), summary };
+}

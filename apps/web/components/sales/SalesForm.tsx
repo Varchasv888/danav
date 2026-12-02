@@ -4,7 +4,7 @@ import { AlertCircle, CheckCircle2, Plus, SlidersHorizontal, Trash2 } from "luci
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GST_RATES, GST_STATES, amountInWords, computeInvoiceTax, dec, lineGstRate, validateGstin, wordsLang, devanagari } from "@varchasv/domain";
+import { GST_RATES, GST_STATES, amountInWords, applyInvoiceHeaderDiscounts, computeInvoiceTax, dec, lineGstRate, validateGstin, wordsLang, devanagari } from "@varchasv/domain";
 import { ApiError, api } from "@/lib/client-api";
 import { localName, rupees, todayIso } from "@/lib/format";
 import type { CustomerOption, ItemOption, WarehouseOption } from "@/lib/masters";
@@ -46,8 +46,8 @@ const cellInput = "h-9 w-full rounded-none border-0 bg-transparent px-2 text-sm"
  * with what they owe, a ruled line grid worked from the keyboard, the narration and totals, and a sticky action bar. Dispatch, sales team and terms live in a drawer
  * (F12). Place of supply is the customer's state unless changed; exports go to "96". The same computeInvoiceTax the server uses produces the preview.
  */
-export function SalesForm({ mode, customers, items, warehouses, homeState, initial }: {
-  mode: "quotation" | "proforma" | "order" | "invoice"; customers: CustomerOption[]; items: ItemOption[]; warehouses: WarehouseOption[]; homeState: string;
+export function SalesForm({ mode, customers, items, warehouses, homeState, invoiceRoundOff = true, initial }: {
+  mode: "quotation" | "proforma" | "order" | "invoice"; customers: CustomerOption[]; items: ItemOption[]; warehouses: WarehouseOption[]; homeState: string; invoiceRoundOff?: boolean;
   initial?: {
     customerId?: string; orderId?: string; quotationId?: string; lines?: SalesDraftLine[];
     agentId?: string | null; agentPct?: string | null; salesmanId?: string | null;
@@ -198,14 +198,28 @@ export function SalesForm({ mode, customers, items, warehouses, homeState, initi
     return lineGstRate(it, { ...eff(l), discount: discAmt(l) || "0" }, date);
   };
   const valid = lines.filter((l) => l.itemId && QTY.test(l.qty) && Number(l.qty) > 0 && QTY.test(l.rate) && (l.discPct === undefined || l.discPct === "" || PCT.test(l.discPct)));
+  const headerDiscounts = useMemo(() => ({
+    special: Number(special) > 0 ? special : undefined,
+    cash: Number(cash) > 0 ? cash : undefined,
+  }), [special, cash]);
   const tax = useMemo(() => {
     try {
-      return computeInvoiceTax(valid.map((l) => ({ ...eff(l), discount: discAmt(l) || "0", gstRate: gstOf(l) })), { supplierState: homeState, placeOfSupply, sez, lut: (exportSale || sez) && lut });
+      const priced = valid.map((l) => ({
+        ...eff(l),
+        discount: discAmt(l) || "0",
+        gstRate: gstOf(l),
+        ...(mode === "invoice" ? { cessRate: byId.get(l.itemId)?.cessRate ?? "0" } : {}),
+      }));
+      if (mode === "invoice") applyInvoiceHeaderDiscounts(priced, headerDiscounts);
+      return computeInvoiceTax(priced, {
+        supplierState: homeState, placeOfSupply, sez, lut: (exportSale || sez) && lut,
+        roundOff: mode === "invoice" ? invoiceRoundOff : true,
+      });
     } catch {
       return null;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(valid), placeOfSupply, homeState, sez, lut, exportSale, date]);
+  }, [JSON.stringify(valid), placeOfSupply, homeState, sez, lut, exportSale, date, mode, invoiceRoundOff, headerDiscounts, byId]);
 
   type Then = "view" | "print" | "new";
   function submit(e: React.FormEvent) {
@@ -245,7 +259,7 @@ export function SalesForm({ mode, customers, items, warehouses, homeState, initi
           ...(mode === "invoice" ? { dueOn: dueOn || undefined, orderId: initial?.orderId, ...(Number(cartons) > 0 ? { cartons: Number(cartons) } : {}), ...shipping,
             ...(transporter.trim() ? { transporter: transporter.trim() } : {}), ...(vehicleNo.trim() ? { vehicleNo: vehicleNo.trim() } : {}),
             ...(lrNumber.trim() ? { lrNumber: lrNumber.trim() } : {}), ...(lrDate ? { lrDate } : {}), ...(/^\d{12}$/.test(ewbNo) ? { ewbNo } : {}),
-            ...(Number(special) > 0 || Number(cash) > 0 ? { discounts: { ...(Number(special) > 0 ? { special } : {}), ...(Number(cash) > 0 ? { cash } : {}) } } : {}),
+            ...(headerDiscounts.special || headerDiscounts.cash ? { discounts: headerDiscounts } : {}),
             ...(Number(earlyPct) > 0 && Number(earlyDays) > 0 ? { earlyPay: { pct: earlyPct, days: Number(earlyDays) } } : {}) } : {}),
           ...(people ? { agentId: agentId || null, salesmanId: salesmanId || null, ...(agentId && agentPct ? { agentPct } : {}) } : {}),
         },
