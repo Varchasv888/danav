@@ -2,7 +2,7 @@ name: Manav Windows installers
 on:
   workflow_dispatch:
   push:
-    branches: [desktop/windows-tauri]
+    branches: [desktop/windows-tauri, invoice-discount-wip]
 
 permissions:
   contents: read
